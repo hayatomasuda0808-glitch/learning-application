@@ -1,0 +1,8 @@
+const API_URL = "https://script.google.com/macros/s/AKfycbxp1rWFuOyt-sY2h50rzG8Wu8S1jmfKCJaW6u8dFufSRd1hoRy87yBmehmcJGH6wiKrMQ/exec";
+
+async function loadQuiz() {
+  const response = await fetch(API_URL);
+  const quizData = await response.json();
+  console.log("取得したクイズデータ:", quizData);
+  // ここでクイズ画面を描画する処理を行う
+}
