@@ -1,8 +1,125 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbxp1rWFuOyt-sY2h50rzG8Wu8S1jmfKCJaW6u8dFufSRd1hoRy87yBmehmcJGH6wiKrMQ/exec";
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>塾向け小テストシステム</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; background: #f9f9f9; }
+    .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
+    .option-btn { display: block; width: 100%; margin: 8px 0; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; text-align: left; }
+    .option-btn:hover { background: #eef6ff; border-color: #007bff; }
+    .feedback { font-weight: bold; padding: 10px; margin-top: 10px; border-radius: 4px; }
+    .correct { background: #d4edda; color: #155724; }
+    .incorrect { background: #f8d7da; color: #721c24; }
+    .hidden { display: none; }
+    button.next-btn { margin-top: 15px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
 
-async function loadQuiz() {
-  const response = await fetch(API_URL);
-  const quizData = await response.json();
-  console.log("取得したクイズデータ:", quizData);
-  // ここでクイズ画面を描画する処理を行う
-}
+  <h2>📖 小テストトレーニング</h2>
+
+  <div id="loading" class="card">データを読み込み中...</div>
+
+  <div id="quiz-container" class="card hidden">
+    <div id="unit-badge" style="color: #666; font-size: 0.9em;"></div>
+    <h3 id="question-text"></h3>
+    <div id="options-container"></div>
+    <div id="feedback" class="feedback hidden"></div>
+    <button id="next-btn" class="next-btn hidden" onclick="loadNextQuestion()">次の問題へ</button>
+  </div>
+
+  <script>
+    // ⚠️ ここにGASでデプロイしたWebアプリURLを貼り付けます
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwVKPC1RqRdb3ztKvX8qPNSOqugk6FT_Wf8nmjbNeSDOCtGfw62SkJmy6Af9-ooYHn9NA/exec";
+
+    let quizList = [];
+    let currentIndex = 0;
+    let studentId = "student_01"; // 生徒ID（ログイン連携時は可変に）
+
+    // クイズデータの取得
+    async function fetchQuizzes() {
+      try {
+        const response = await fetch(GAS_WEB_APP_URL);
+        quizList = await response.json();
+        
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("quiz-container").classList.remove("hidden");
+        
+        showQuestion(currentIndex);
+      } catch (err) {
+        document.getElementById("loading").innerText = "データの読み込みに失敗しました。";
+        console.error(err);
+      }
+    }
+
+    // 問題の表示
+    function showQuestion(index) {
+      if (index >= quizList.length) {
+        document.getElementById("quiz-container").innerHTML = "<h3>🎉 お疲れ様でした！本日の問題は以上です。</h3>";
+        return;
+      }
+
+      const q = quizList[index];
+      document.getElementById("unit-badge").innerText = `単元: ${q.unit} (ID: ${q.id})`;
+      document.getElementById("question-text").innerText = `Q${index + 1}. ${q.question}`;
+      
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+      document.getElementById("feedback").classList.add("hidden");
+      document.getElementById("next-btn").classList.add("hidden");
+
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = `${i + 1}. ${optText}`;
+        btn.onclick = () => checkAnswer(i + 1, q);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    // 回答チェックとログ送信
+    async function checkAnswer(selectedOption, questionData) {
+      const isCorrect = selectedOption === questionData.answer;
+      const feedbackEl = document.getElementById("feedback");
+      
+      // 選択ボタンの無効化
+      document.querySelectorAll(".option-btn").forEach(btn => btn.disabled = true);
+
+      // フィードバック表示
+      feedbackEl.classList.remove("hidden");
+      if (isCorrect) {
+        feedbackEl.className = "feedback correct";
+        feedbackEl.innerHTML = `⭕ 正解！<br><small>${questionData.explanation}</small>`;
+      } else {
+        feedbackEl.className = "feedback incorrect";
+        feedbackEl.innerHTML = `❌ 残念... 正解は ${questionData.answer} です。<br><small>${questionData.explanation}</small>`;
+      }
+
+      document.getElementById("next-btn").classList.remove("hidden");
+
+      // GAS経由でスプレッドシート（学習ログシート）に保存
+      fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors", // GASのPOST仕様上の制限を回避
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId: studentId,
+          quizId: questionData.id,
+          userAnswer: selectedOption,
+          isCorrect: isCorrect
+        })
+      });
+    }
+
+    function loadNextQuestion() {
+      currentIndex++;
+      showQuestion(currentIndex);
+    }
+
+    // 初回読み込み開始
+    fetchQuizzes();
+  </script>
+</body>
+</html>
