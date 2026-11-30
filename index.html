@@ -67,32 +67,37 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
       font-size: 0.82em; background: #e0e0e0; color: #424242;
     }
 
-    /* テンプレート入力欄 */
+    /* テンプレート入力欄のベーススタイル */
     .template-area {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;          /* 横1行を維持（折り返し防止） */
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      margin: 18px 0 12px;
-      padding: 16px 12px;
+      gap: 6px;
+      margin: 16px 0 10px;
+      padding: 12px 8px;
       background: #f4f8fb;
       border: 1.5px dashed #b0bec5;
       border-radius: 10px;
-      font-size: 19px;
+      font-size: 17px;
       font-weight: bold;
       color: #1f2d3d;
+      overflow-x: auto;           /* 万が一はみ出してもスクロール可 */
+      -webkit-overflow-scrolling: touch;
     }
+    
     .fixed-part {
       user-select: none;
-      white-space: pre;
+      white-space: nowrap;        /* 固定文字の途中で改行しない */
+      flex-shrink: 0;             /* 固定文字が押しつぶされるのを防止 */
     }
+    
     .slot-input {
-      min-width: 96px;
-      max-width: 220px;
+      min-width: 54px;            /* スマホで横幅を取りすぎないよう小さめに */
+      max-width: 160px;
       width: auto;
-      padding: 8px 10px;
-      font-size: 18px;
+      padding: 6px 8px;
+      font-size: 17px;
       font-weight: bold;
       text-align: center;
       color: #0d47a1;
@@ -101,11 +106,27 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
       border-radius: 8px;
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      flex-shrink: 1;
     }
+    
     .slot-input.active-slot {
       border-color: #0277bd;
       background: #e3f2fd;
       box-shadow: 0 0 0 3px rgba(2, 119, 189, 0.18);
+    }
+    
+    /* スマホ画面（600px以下）向け微調整 */
+    @media (max-width: 600px) {
+      .template-area {
+        gap: 4px;
+        padding: 10px 6px;
+        font-size: 15px;
+      }
+      .slot-input {
+        min-width: 46px;
+        padding: 5px 6px;
+        font-size: 16px;
+      }
     }
     .slot-input:disabled {
       background: #eceff1;
