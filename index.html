@@ -83,6 +83,36 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       font-size: 0.82em; background: #e0e0e0; color: #424242;
     }
 
+    .loading-text {
+      font-size: 16px;
+      font-weight: bold;
+      color: #546e7a;
+    }
+    
+    .loading-dots span {
+      display: inline-block;
+      animation: dotWave 1.2s infinite ease-in-out;
+    }
+    
+    .loading-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .loading-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes dotWave {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.35;
+      }
+      30% {
+        transform: translateY(-6px);
+        opacity: 1;
+      }
+    }
+
     /* テンプレート入力欄（1行維持・スマホ最適化） */
     .template-area {
       display: flex;
@@ -341,7 +371,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
 
   <!-- 4. ローディング画面 -->
   <div id="loading-screen" class="card hidden" style="text-align: center; color: #666;">
-    <p>問題を読み込んでいます...</p>
+    <p class="loading-text">
+      問題を読み込んでいます<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+    </p>
   </div>
 
   <!-- 5. 出題画面 -->
