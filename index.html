@@ -18,7 +18,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       padding: 20px;
       background-color: #f7f9fb;
       color: #333;
-      touch-action: pan-y; /* 縦スクロールを優先しつつ横スワイプを検知しやすくする */
+      touch-action: pan-y;
     }
     .card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
     h1, h2 { text-align: center; margin-top: 0; color: #2c3e50; }
@@ -64,7 +64,6 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     .next-btn:hover { background: #263238; }
 
     .proof-box { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-top: 12px; line-height: 1.6; }
-    .swipe-hint { text-align: center; font-size: 0.8em; color: #888; margin-top: 12px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -106,7 +105,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     <p>データを読み込んでいます...</p>
   </div>
 
-  <!-- 4. クイズ出題画面（単問トレーニング用） -->
+  <!-- 4. クイズ出題画面（単問トレーニング・他教科用） -->
   <div id="quiz-screen" class="card hidden">
     <div class="header-bar">
       <button id="quiz-back-btn" class="back-btn" onclick="goBack()">← 戻る</button>
@@ -145,6 +144,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     let studentId = "student_01";
     let currentScreen = "home";
     let quizParentScreen = "home"; // クイズ画面の戻り先（「home」または「math-menu」）
+    let questionStartTime = 0;   // 問題表示時刻（ミリ秒）
 
     function hideAllScreens() {
       document.getElementById("home-screen").classList.add("hidden");
@@ -209,7 +209,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
     document.addEventListener("touchend", (e) => {
       if (e.changedTouches.length !== 1) return;
-      if (currentScreen === "home") return; // ホーム画面では戻らない
+      if (currentScreen === "home") return;
 
       const touchEndX = e.changedTouches[0].clientX;
       const touchEndY = e.changedTouches[0].clientY;
@@ -217,11 +217,42 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       const deltaX = touchEndX - touchStartX;
       const deltaY = touchEndY - touchStartY;
 
-      // 右方向に80px以上移動し、かつ縦方向の移動より横移動が大きい場合のみ「戻る」
       if (deltaX > 80 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
         goBack();
       }
     }, { passive: true });
+
+    // 正解時の短いバイブレーション（対応ブラウザのみ）
+    function triggerCorrectVibrate() {
+      if ("vibrate" in navigator) {
+        navigator.vibrate([30, 35, 55]);
+      }
+    }
+
+    // 正解時の短いチャイム音（音声ファイル不要）
+    function playCorrectSound() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      [523.25, 783.99].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.09 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.18);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.19);
+      });
+    }
 
     // 初回起動時：スプレッドシートから全問題をロードしておく
     async function initApp() {
@@ -341,10 +372,17 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
         btn.onclick = () => checkAnswer(i + 1, q);
         optionsContainer.appendChild(btn);
       });
+
+      // 問題が表示された瞬間の時刻を記録
+      questionStartTime = Date.now();
     }
 
     // 解答チェックと送信
     function checkAnswer(selectedOption, questionData) {
+      const timeSpent = questionStartTime > 0
+        ? parseFloat(((Date.now() - questionStartTime) / 1000).toFixed(1))
+        : 0;
+
       const isCorrect = selectedOption === questionData.answer;
       const feedbackEl = document.getElementById("feedback");
 
@@ -352,6 +390,8 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
       feedbackEl.classList.remove("hidden");
       if (isCorrect) {
+        triggerCorrectVibrate();
+        playCorrectSound();
         feedbackEl.className = "feedback correct";
         feedbackEl.innerHTML = `⭕ 正解！<br><small style="font-weight:normal;">${questionData.explanation}</small>`;
       } else {
@@ -370,7 +410,8 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
           studentId: studentId,
           quizId: questionData.id,
           userAnswer: selectedOption,
-          isCorrect: isCorrect
+          isCorrect: isCorrect,
+          timeSpent: timeSpent
         })
       });
     }
