@@ -295,13 +295,29 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       margin: 0 auto;
     }
 
-    /* 数学最上段（a, b + 記号） */
+    /* 数学最上段（横スライド対応 + 変数・演算記号） */
     .math-top-row {
-      display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 5px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
       margin-bottom: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .math-top-row::-webkit-scrollbar {
+      display: none;
+    }
+    .math-top-row .key-var,
+    .math-top-row .key-sym {
+      flex: 0 0 auto;
+      min-width: 44px;
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+    
     .key-var {
       padding: 7px 2px;
       font-size: 15px;
@@ -475,6 +491,8 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
         <div class="math-top-row">
           <button type="button" class="key-var" onclick="insertToken('a')">a</button>
           <button type="button" class="key-var" onclick="insertToken('b')">b</button>
+          <button type="button" class="key-sym" onclick="insertToken('+')">+</button>
+          <button type="button" class="key-sym" onclick="insertToken('-')">-</button>
           <button type="button" class="key-sym" onclick="insertToken('x')">x</button>
           <button type="button" class="key-sym" onclick="insertToken('y')">y</button>
           <button type="button" class="key-sym" onclick="insertToken('=')">=</button>
@@ -506,11 +524,11 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
           <button type="button" class="flick-key" data-math-flick="9">9</button>
           <button type="button" id="math-enter-btn" class="flick-enter-tall" onclick="handleKeypadAction()">決定</button>
 
-          <!-- 4行目: (or), 0, .or/, なし, （決定と結合） -->
-          <button type="button" class="flick-key flick-func" data-math-flick="paren">(</button>
-          <button type="button" class="flick-key" data-math-flick="0">0</button>
-          <button type="button" class="flick-key flick-func" data-math-flick="dotSlash">.</button>
+          <!-- 4行目: なし, (or), 0, .or/, （決定と結合） -->
           <div class="flick-empty"></div>
+          <button type="button" class="flick-key flick-func" data-math-flick="paren">()</button>
+          <button type="button" class="flick-key" data-math-flick="0">0</button>
+          <button type="button" class="flick-key flick-func" data-math-flick="dotSlash">.,/</button>
         </div>
       </div>
 
@@ -644,9 +662,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
 
     // 数学フリック定義: [タップ, 左, 上, 右, 下]
     const MATH_FLICK_MAP = {
-      "1": ["1", "-", ",", "1", "1"],
-      "2": ["2", "a", "2", "b", "2"],
-      "3": ["3", "x", "3", "y", "3"],
+      "1": ["1", "1", "1", "1", "1"],
+      "2": ["2", "2", "2", "2", "2"],
+      "3": ["3", "3", "3", "3", "3"],
       "4": ["4", "4", "4", "4", "4"],
       "5": ["5", "5", "5", "5", "5"],
       "6": ["6", "6", "6", "6", "6"],
@@ -654,8 +672,8 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       "8": ["8", "8", "8", "8", "8"],
       "9": ["9", "9", "9", "9", "9"],
       "0": ["0", "0", "0", "0", "0"],
-      "paren": ["(", "(", "(", ")", ")"],
-      "dotSlash": [".", ".", "/", ",", "-"]
+      "paren": ["(", "(", "-", ")", "-"],
+      "dotSlash": [".", ",", "/", "-", "-"]
     };
 
     // 国語フリック定義: [タップ, 左(い), 上(う), 右(え), 下(お)]
