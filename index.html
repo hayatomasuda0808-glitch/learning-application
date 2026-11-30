@@ -45,13 +45,24 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
 
     .mode-btn {
       display: block; width: 100%; padding: 14px 16px; font-size: 16px; font-weight: bold;
-      border: 1.5px solid #b2ebf2; border-radius: 10px; cursor: pointer; transition: all 0.18s ease;
-      background-color: #e0f7fa; color: #006064; text-align: left;
+      border: 1.5px solid #cfd8dc; border-radius: 10px; cursor: pointer; transition: all 0.18s ease;
+      background-color: #eceff1; color: #263238; text-align: left;
     }
-    .mode-btn:hover { background-color: #b2ebf2; }
-    .mode-btn-highlight { background-color: #00838f; color: #ffffff; border-color: #006064; }
-    .mode-btn-highlight:hover { background-color: #006064; }
+    .mode-btn:hover { background-color: #cfd8dc; }
 
+    .mode-btn-math {
+      background-color: #e0f7fa; color: #006064; border-color: #b2ebf2;
+    }
+    .mode-btn-math:hover { background-color: #b2ebf2; }
+    .mode-btn-math-highlight {
+      background-color: #00838f; color: #ffffff; border-color: #006064;
+    }
+    .mode-btn-math-highlight:hover { background-color: #006064; }
+
+    .mode-btn-kokugo {
+      background-color: #ffebee; color: #b71c1c; border-color: #ef9a9a;
+    }
+    .mode-btn-kokugo:hover { background-color: #ffcdd2; }
     .mode-btn-kokugo-highlight {
       background-color: #d32f2f; color: #ffffff; border-color: #b71c1c;
     }
@@ -314,11 +325,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     </div>
     <h2>🌸 国語メニュー</h2>
     <p class="subtitle">学習モードを選択してください（15問セット）</p>
-    <div class="mode-grid">
-      <button type="button" class="mode-btn mode-btn-kokugo-highlight" onclick="startQuizSet('国語_漢字読み', 'Ja_READ_', 15)">
-        ✍️ 漢字の読み問題集 (15問セット)
-      </button>
-    </div>
+    <div id="kokugo-mode-list" class="mode-grid"></div>
   </div>
 
   <!-- 3. 数学メニュー画面 -->
@@ -329,10 +336,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     </div>
     <h2>📐 数学メニュー</h2>
     <p class="subtitle">学習モードを選択してください（15問セット）</p>
-    <div class="mode-grid">
-      <button type="button" class="mode-btn mode-btn-highlight" onclick="startQuizSet('数学_都立問', 'Ma_CALC_', 15)">🔢 計算反復トレーニング (15問セット)</button>
-      <button type="button" class="mode-btn" onclick="startQuizSet('数学_都立問', 'Ma_TORITSU_', 15)">📘 都立問題セット (Ma_TORITSU / 15問)</button>
-    </div>
+    <div id="math-mode-list" class="mode-grid"></div>
   </div>
 
   <!-- 4. ローディング画面 -->
@@ -415,28 +419,24 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       <!-- iPhone風 国語フリック入力パッド（5列×4行） -->
       <div id="kokugo-flick-pad" class="hidden">
         <div class="iphone-flick-grid">
-          <!-- 1行目: なし, あ, か, さ, BS -->
           <div class="flick-empty"></div>
           <button type="button" class="flick-key" data-flick="あ">あ</button>
           <button type="button" class="flick-key" data-flick="か">か</button>
           <button type="button" class="flick-key" data-flick="さ">さ</button>
           <button type="button" class="flick-key flick-func" onclick="backspaceActiveSlot()">BS</button>
 
-          <!-- 2行目: なし, た, な, は, なし -->
           <div class="flick-empty"></div>
           <button type="button" class="flick-key" data-flick="た">た</button>
           <button type="button" class="flick-key" data-flick="な">な</button>
           <button type="button" class="flick-key" data-flick="は">は</button>
           <div class="flick-empty"></div>
 
-          <!-- 3行目: なし, ま, や, ら, 決定（3〜4行目連結） -->
           <div class="flick-empty"></div>
           <button type="button" class="flick-key" data-flick="ま">ま</button>
           <button type="button" class="flick-key" data-flick="や">や</button>
           <button type="button" class="flick-key" data-flick="ら">ら</button>
           <button type="button" id="kokugo-enter-btn" class="flick-enter-tall" onclick="handleKeypadAction()">決定</button>
 
-          <!-- 4行目: なし, 濁点・半濁点・小文字化, わ, なし, （決定と連結） -->
           <div class="flick-empty"></div>
           <button type="button" class="flick-key flick-func" onclick="cycleDakutenSmall()">゛゜小</button>
           <button type="button" class="flick-key" data-flick="わ">わ</button>
@@ -452,6 +452,82 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxqupl5qWB-bfweBbDzb72rDcV2crcqQ/exec";
     const QUESTION_ID_REGEX = /^(Ja|Ma|En|Sc|SS)_[A-Za-z0-9]+_\d{3}$/;
 
+    // 各教科・各問題セットの一括管理定義
+    const QUIZ_MODES = {
+      ja_read: {
+        id: "ja_read",
+        subject: "Ja",
+        menuScreen: "kokugo-menu",
+        label: "✍️ 漢字の読み問題集 (15問セット)",
+        sheet: "国語_漢字読み",
+        prefix: "Ja_READ_",
+        setSize: 15,
+        keypad: "flick",
+        highlight: true
+      },
+      ma_calc: {
+        id: "ma_calc",
+        subject: "Ma",
+        menuScreen: "math-menu",
+        label: "🔢 計算反復トレーニング (15問セット)",
+        sheet: "数学_都立問",
+        prefix: "Ma_CALC_",
+        setSize: 15,
+        keypad: "math",
+        highlight: true
+      },
+      ma_toritsu: {
+        id: "ma_toritsu",
+        subject: "Ma",
+        menuScreen: "math-menu",
+        label: "📘 都立問題セット (Ma_TORITSU / 15問)",
+        sheet: "数学_都立問",
+        prefix: "Ma_TORITSU_",
+        setSize: 15,
+        keypad: "math",
+        highlight: false
+      },
+      en_basic: {
+        id: "en_basic",
+        subject: "En",
+        menuScreen: "home",
+        label: "🔤 英語セット (15問)",
+        sheet: "数学_都立問",
+        prefix: "En_",
+        setSize: 15,
+        keypad: "math",
+        highlight: false
+      },
+      sc_basic: {
+        id: "sc_basic",
+        subject: "Sc",
+        menuScreen: "home",
+        label: "🧪 理科セット (15問)",
+        sheet: "数学_都立問",
+        prefix: "Sc_",
+        setSize: 15,
+        keypad: "math",
+        highlight: false
+      },
+      ss_basic: {
+        id: "ss_basic",
+        subject: "SS",
+        menuScreen: "home",
+        label: "🗾 社会セット (15問)",
+        sheet: "数学_都立問",
+        prefix: "SS_",
+        setSize: 15,
+        keypad: "math",
+        highlight: false
+      }
+    };
+
+    const SUBJECT_MENU_MAP = {
+      Ja: "kokugo-menu",
+      Ma: "math-menu"
+    };
+
+    let currentModeId = "ma_calc";
     let currentQuizList = [];
     let currentIndex = 0;
     let studentId = "student_01";
@@ -459,9 +535,6 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     let quizParentScreen = "home";
     let questionStartTime = 0;
 
-    let activeSheet = "数学_都立問";
-    let activePrefix = "Ma_CALC_";
-    let activeSetSize = 15;
     let activeInputMode = "math";
     let correctCount = 0;
     let totalTimeSpent = 0;
@@ -470,7 +543,6 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     let activeSlotIndex = 0;
     let currentTemplateMeta = { orderStrict: false, slotsCount: 1 };
 
-    // フリック行定義: [センター(タップ), 左(い), 上(う), 右(え), 下(お)]
     const FLICK_MAP = {
       "あ": ["あ", "い", "う", "え", "お"],
       "か": ["か", "き", "く", "け", "こ"],
@@ -517,6 +589,30 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
 
     let tapCycleState = { keyId: "", charIndex: 0, lastTime: 0 };
 
+    function renderModeButtons() {
+      const configs = [
+        { screen: "kokugo-menu", containerId: "kokugo-mode-list", baseClass: "mode-btn-kokugo", hiClass: "mode-btn-kokugo-highlight" },
+        { screen: "math-menu", containerId: "math-mode-list", baseClass: "mode-btn-math", hiClass: "mode-btn-math-highlight" }
+      ];
+
+      configs.forEach(({ screen, containerId, baseClass, hiClass }) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = "";
+
+        Object.values(QUIZ_MODES)
+          .filter(mode => mode.menuScreen === screen)
+          .forEach(mode => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `mode-btn ${mode.highlight ? hiClass : baseClass}`;
+            btn.textContent = mode.label;
+            btn.onclick = () => startQuizByModeId(mode.id);
+            container.appendChild(btn);
+          });
+      });
+    }
+
     function initFlickPad() {
       document.querySelectorAll(".flick-key[data-flick]").forEach((btn) => {
         const keyId = btn.dataset.flick;
@@ -549,9 +645,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
           if (moved && Math.hypot(dx, dy) > 18) {
             let dirIdx = 0;
             if (Math.abs(dx) > Math.abs(dy)) {
-              dirIdx = dx < 0 ? 1 : 3; // 左=い, 右=え
+              dirIdx = dx < 0 ? 1 : 3;
             } else {
-              dirIdx = dy < 0 ? 2 : 4; // 上=う, 下=お
+              dirIdx = dy < 0 ? 2 : 4;
             }
             insertToken(chars[dirIdx]);
             tapCycleState = { keyId: "", charIndex: 0, lastTime: 0 };
@@ -703,7 +799,6 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
         .replace(/\s+/g, "");
     }
 
-    // 模範解答から「表示テンプレート」と「期待する空欄値配列」を生成
     function buildTemplateSpec(rawAnswer) {
       const ans = String(rawAnswer ?? "").trim();
 
@@ -960,40 +1055,41 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       return Array.isArray(json) ? json : [];
     }
 
-    async function selectSubject(subjectCode) {
-      if (subjectCode === "Ma") {
-        quizParentScreen = "math-menu";
-        setScreen("math-menu");
+    function selectSubject(subjectCode) {
+      const targetMenu = SUBJECT_MENU_MAP[subjectCode];
+      if (targetMenu) {
+        quizParentScreen = targetMenu;
+        setScreen(targetMenu);
         return;
       }
-      if (subjectCode === "Ja") {
-        quizParentScreen = "kokugo-menu";
-        setScreen("kokugo-menu");
-        return;
+      const matchedMode = Object.values(QUIZ_MODES).find(m => m.subject === subjectCode);
+      if (matchedMode) {
+        quizParentScreen = "home";
+        startQuizByModeId(matchedMode.id);
       }
-      quizParentScreen = "home";
-      await startQuizSet("数学_都立問", `${subjectCode}_`, 15);
     }
 
-    async function startQuizSet(sheetName, prefix, setSize = 15) {
-      activeSheet = sheetName;
-      activePrefix = prefix;
-      activeSetSize = setSize;
+    async function startQuizByModeId(modeId) {
+      const mode = QUIZ_MODES[modeId];
+      if (!mode) return;
+
+      currentModeId = mode.id;
+      quizParentScreen = mode.menuScreen;
       correctCount = 0;
       totalTimeSpent = 0;
       currentIndex = 0;
 
-      applyKeypadMode(prefix.startsWith("Ja_READ_") ? "flick" : "math");
+      applyKeypadMode(mode.keypad);
       setScreen("loading");
 
       try {
-        const rows = await fetchSheetQuestions(sheetName);
+        const rows = await fetchSheetQuestions(mode.sheet);
         currentQuizList = rows
           .filter(item => {
             const pid = getProblemId(item);
-            return QUESTION_ID_REGEX.test(pid) && pid.startsWith(prefix);
+            return QUESTION_ID_REGEX.test(pid) && pid.startsWith(mode.prefix);
           })
-          .slice(0, setSize);
+          .slice(0, mode.setSize);
       } catch (err) {
         console.error("問題データの読み込みに失敗しました:", err);
         currentQuizList = [];
@@ -1003,10 +1099,10 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
 
       if (currentQuizList.length === 0) {
         document.getElementById("question-text").innerText =
-          `「${sheetName}」に「${prefix}001」形式の問題が見つかりません。`;
+          `「${mode.sheet}」に「${mode.prefix}001」形式の問題が見つかりません。`;
         document.getElementById("template-area").innerHTML = "";
         document.getElementById("submit-answer-btn").disabled = true;
-        document.getElementById("unit-badge").innerText = prefix;
+        document.getElementById("unit-badge").innerText = mode.prefix;
         return;
       }
 
@@ -1014,7 +1110,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
 
     function retryCurrentSet() {
-      startQuizSet(activeSheet, activePrefix, activeSetSize);
+      startQuizByModeId(currentModeId);
     }
 
     function showQuestion(index) {
@@ -1131,6 +1227,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       }
     });
 
+    renderModeButtons();
     initFlickPad();
     history.replaceState({ screen: "home" }, "", "");
   </script>
