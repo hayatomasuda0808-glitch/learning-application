@@ -2,10 +2,6 @@
 GASのURL:
 https://script.google.com/macros/s/AKfycbyVRoEIZySsCla4EpEIwAzV_bpw_7npv38zrNWgyYYOhqHTvl2h9JHI8jKRCppAb-ZcDg/exec
 -->
-<!-- 
-GASのURL:
-https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxqupl5qWB-bfweBbDzb72rDcV2crcqQ/exec
--->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -883,7 +879,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "確認中...";
+      submitBtn.innerHTML = '確認中<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>';
 
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
@@ -1029,15 +1025,12 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       container.innerHTML = "";
       slotElements = [];
 
-      const span = document.createElement("span");
-      span.className = "flick-direct-text";
       if (flickAnswerText.length > 0) {
+        const span = document.createElement("span");
+        span.className = "flick-direct-text";
         span.textContent = flickAnswerText;
-      } else {
-        span.classList.add("flick-placeholder");
-        span.textContent = "ここにひらがなを入力";
+        container.appendChild(span);
       }
-      container.appendChild(span);
 
       if (!disabled && isDesktopInputAllowed()) {
         const hiddenInput = document.createElement("input");
