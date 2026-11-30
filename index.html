@@ -67,10 +67,10 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
       font-size: 0.82em; background: #e0e0e0; color: #424242;
     }
 
-    /* テンプレート入力欄のベーススタイル */
+    /* テンプレート入力欄（1行維持・スマホ最適化） */
     .template-area {
       display: flex;
-      flex-wrap: nowrap;          /* 横1行を維持（折り返し防止） */
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: center;
       gap: 6px;
@@ -82,19 +82,17 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
       font-size: 17px;
       font-weight: bold;
       color: #1f2d3d;
-      overflow-x: auto;           /* 万が一はみ出してもスクロール可 */
+      overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    
     .fixed-part {
       user-select: none;
-      white-space: nowrap;        /* 固定文字の途中で改行しない */
-      flex-shrink: 0;             /* 固定文字が押しつぶされるのを防止 */
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    
     .slot-input {
-      min-width: 54px;            /* スマホで横幅を取りすぎないよう小さめに */
-      max-width: 160px;
+      min-width: 54px;
+      max-width: 180px;
       width: auto;
       padding: 6px 8px;
       font-size: 17px;
@@ -108,14 +106,17 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
       transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
       flex-shrink: 1;
     }
-    
     .slot-input.active-slot {
       border-color: #0277bd;
       background: #e3f2fd;
       box-shadow: 0 0 0 3px rgba(2, 119, 189, 0.18);
     }
-    
-    /* スマホ画面（600px以下）向け微調整 */
+    .slot-input:disabled {
+      background: #eceff1;
+      color: #455a64;
+      border-color: #cfd8dc;
+    }
+
     @media (max-width: 600px) {
       .template-area {
         gap: 4px;
@@ -127,11 +128,6 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
         padding: 5px 6px;
         font-size: 16px;
       }
-    }
-    .slot-input:disabled {
-      background: #eceff1;
-      color: #455a64;
-      border-color: #cfd8dc;
     }
 
     .submit-btn {
@@ -241,7 +237,7 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
     <h1>📖 小テストトレーニング</h1>
     <p class="subtitle">挑戦する教科を選択してください</p>
     <div class="subject-grid">
-      <button type="button" class="subject-btn btn-kokugo" onclick="selectSubject('Ja')">🌸 国語 (Ja)</button>
+      <button type="button" class="subject-btn btn-kokugo" onclick="selectSubject('Ja')">🌸 国語 (Ja / 漢字読み15問)</button>
       <button type="button" class="subject-btn btn-suugaku" onclick="selectSubject('Ma')">📐 数学 (Ma)</button>
       <button type="button" class="subject-btn btn-eigo" onclick="selectSubject('En')">🔤 英語 (En)</button>
       <button type="button" class="subject-btn btn-rika" onclick="selectSubject('Sc')">🧪 理科 (Sc)</button>
@@ -258,8 +254,8 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
     <h2>📐 数学メニュー</h2>
     <p class="subtitle">学習モードを選択してください（15問セット）</p>
     <div class="mode-grid">
-      <button type="button" class="mode-btn mode-btn-highlight" onclick="startQuizSet('Ma_CALC_', 15)">🔢 計算反復トレーニング (15問セット)</button>
-      <button type="button" class="mode-btn" onclick="startQuizSet('Ma_TORITSU_', 15)">📘 都立問題セット (Ma_TORITSU / 15問)</button>
+      <button type="button" class="mode-btn mode-btn-highlight" onclick="startQuizSet('数学_都立問', 'Ma_CALC_', 15)">🔢 計算反復トレーニング (15問セット)</button>
+      <button type="button" class="mode-btn" onclick="startQuizSet('数学_都立問', 'Ma_TORITSU_', 15)">📘 都立問題セット (Ma_TORITSU / 15問)</button>
     </div>
   </div>
 
@@ -341,7 +337,6 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
   <script>
     // ⚠️ GASのWebアプリURLを設定してください
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZLZqj0KTBMX6bhF3ZKEYTfLIuYdVzg/exec";
-    const TARGET_SHEET_NAME = "数学_都立問";
     const QUESTION_ID_REGEX = /^(Ja|Ma|En|Sc|SS)_[A-Za-z0-9]+_\d{3}$/;
 
     let currentQuizList = [];
@@ -351,6 +346,7 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
     let quizParentScreen = "home";
     let questionStartTime = 0;
 
+    let activeSheet = "数学_都立問";
     let activePrefix = "Ma_CALC_";
     let activeSetSize = 15;
     let correctCount = 0;
@@ -399,9 +395,7 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
     }
 
     function goBack() {
-      if (currentScreen === "result") {
-        setScreen(quizParentScreen);
-      } else if (currentScreen === "quiz") {
+      if (currentScreen === "result" || currentScreen === "quiz") {
         setScreen(quizParentScreen);
       } else if (currentScreen === "math-menu") {
         setScreen("home");
@@ -451,118 +445,117 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
     }
 
     // 模範解答から「表示テンプレート」と「期待する空欄値配列」を生成
-// 模範解答から「表示テンプレート」と「期待する空欄値配列」を生成
-function buildTemplateSpec(rawAnswer) {
-  const ans = String(rawAnswer ?? "").trim();
+    function buildTemplateSpec(rawAnswer) {
+      const ans = String(rawAnswer ?? "").trim();
 
-  // 1. 連立方程式の解（例: "x = 1, y = -2" や "(x, y) = (1, -2)"） -> x = ｜入力欄｜, y = ｜入力欄｜ に変換
-  const simEqMatch1 = ans.match(/^x\s*=\s*([^,]+)\s*,\s*y\s*=\s*(.+)$/i);
-  if (simEqMatch1) {
-    return {
-      parts: [
-        { type: "fixed", text: "x = " },
-        { type: "slot", expected: simEqMatch1[1].trim() },
-        { type: "fixed", text: ", y = " },
-        { type: "slot", expected: simEqMatch1[2].trim() }
-      ],
-      orderStrict: true,
-      fullExpected: ans
-    };
-  }
-  
-  const simEqMatch2 = ans.match(/^\(\s*x\s*,\s*y\s*\)\s*=\s*\(\s*([^,]+)\s*,\s*([^()]+)\s*\)$/i);
-  if (simEqMatch2) {
-    return {
-      parts: [
-        { type: "fixed", text: "x = " },
-        { type: "slot", expected: simEqMatch2[1].trim() },
-        { type: "fixed", text: ", y = " },
-        { type: "slot", expected: simEqMatch2[2].trim() }
-      ],
-      orderStrict: true,
-      fullExpected: ans
-    };
-  }
+      // 1. 連立方程式の解（例: "x = 1, y = -2" や "(x, y) = (1, -2)"）
+      const simEqMatch1 = ans.match(/^x\s*=\s*([^,]+)\s*,\s*y\s*=\s*(.+)$/i);
+      if (simEqMatch1) {
+        return {
+          parts: [
+            { type: "fixed", text: "x = " },
+            { type: "slot", expected: simEqMatch1[1].trim() },
+            { type: "fixed", text: ", y = " },
+            { type: "slot", expected: simEqMatch1[2].trim() }
+          ],
+          orderStrict: true,
+          fullExpected: ans
+        };
+      }
 
-  // 2. 変域・不等式（例: "0 ≦ y ≦ 12" や "-18 ≦ y ≦ 0"）
-  const rangeMatch = ans.match(/^(.+?)\s*(≦|<=|≧|>=|<|>)\s*([a-zA-Z]+)\s*(≦|<=|≧|>=|<|>)\s*(.+)$/);
-  if (rangeMatch) {
-    return {
-      parts: [
-        { type: "slot", expected: rangeMatch[1].trim() },
-        { type: "fixed", text: ` ${rangeMatch[2]} ${rangeMatch[3]} ${rangeMatch[4]} ` },
-        { type: "slot", expected: rangeMatch[5].trim() }
-      ],
-      orderStrict: true,
-      fullExpected: ans
-    };
-  }
+      const simEqMatch2 = ans.match(/^\(\s*x\s*,\s*y\s*\)\s*=\s*\(\s*([^,]+)\s*,\s*([^()]+)\s*\)$/i);
+      if (simEqMatch2) {
+        return {
+          parts: [
+            { type: "fixed", text: "x = " },
+            { type: "slot", expected: simEqMatch2[1].trim() },
+            { type: "fixed", text: ", y = " },
+            { type: "slot", expected: simEqMatch2[2].trim() }
+          ],
+          orderStrict: true,
+          fullExpected: ans
+        };
+      }
 
-  // 3. 座標（例: "(3, 3)"）
-  const coordMatch = ans.match(/^\(\s*([^()]+)\s*\)$/);
-  if (coordMatch) {
-    return {
-      parts: [
-        { type: "fixed", text: "(" },
-        { type: "slot", expected: coordMatch[1].trim() },
-        { type: "fixed", text: ")" }
-      ],
-      orderStrict: true,
-      fullExpected: ans
-    };
-  }
+      // 2. 変域・不等式（例: "0 ≦ y ≦ 12" や "-18 ≦ y ≦ 0"）
+      const rangeMatch = ans.match(/^(.+?)\s*(≦|<=|≧|>=|<|>)\s*([a-zA-Z]+)\s*(≦|<=|≧|>=|<|>)\s*(.+)$/);
+      if (rangeMatch) {
+        return {
+          parts: [
+            { type: "slot", expected: rangeMatch[1].trim() },
+            { type: "fixed", text: ` ${rangeMatch[2]} ${rangeMatch[3]} ${rangeMatch[4]} ` },
+            { type: "slot", expected: rangeMatch[5].trim() }
+          ],
+          orderStrict: true,
+          fullExpected: ans
+        };
+      }
 
-  // 4. 一元一次・二次方程式などの解（例: "x = 1", "x = -5, 2"）
-  const eqMatch = ans.match(/^([a-zA-Z]\s*=\s*)(.+)$/);
-  if (eqMatch) {
-    return {
-      parts: [
-        { type: "fixed", text: eqMatch[1] },
-        { type: "slot", expected: eqMatch[2].trim() }
-      ],
-      orderStrict: false,
-      fullExpected: ans
-    };
-  }
+      // 3. 座標（例: "(3, 3)"）
+      const coordMatch = ans.match(/^\(\s*([^()]+)\s*\)$/);
+      if (coordMatch) {
+        return {
+          parts: [
+            { type: "fixed", text: "(" },
+            { type: "slot", expected: coordMatch[1].trim() },
+            { type: "fixed", text: ")" }
+          ],
+          orderStrict: true,
+          fullExpected: ans
+        };
+      }
 
-  // 5. 単位付き（例: "2π cm", "50°", "7.5点"）
-  const unitMatch = ans.match(/^(.+?)\s*(cm|mm|m|km|°|点|個|本|人|枚|通り)$/);
-  if (unitMatch) {
-    const unit = unitMatch[2];
-    const needsSpace = /^[a-zA-Z]+$/.test(unit);
-    return {
-      parts: [
-        { type: "slot", expected: unitMatch[1].trim() },
-        { type: "fixed", text: (needsSpace ? " " : "") + unit }
-      ],
-      orderStrict: false,
-      fullExpected: ans
-    };
-  }
+      // 4. 一元一次・二次方程式などの解（例: "x = 1", "x = -5, 2"）
+      const eqMatch = ans.match(/^([a-zA-Z]\s*=\s*)(.+)$/);
+      if (eqMatch) {
+        return {
+          parts: [
+            { type: "fixed", text: eqMatch[1] },
+            { type: "slot", expected: eqMatch[2].trim() }
+          ],
+          orderStrict: false,
+          fullExpected: ans
+        };
+      }
 
-  // 6. 単純な分数（例: "1/6", "5/36"）
-  const simpleFracMatch = ans.match(/^(-?\d+)\s*\/\s*(\d+)$/);
-  if (simpleFracMatch) {
-    return {
-      parts: [
-        { type: "slot", expected: simpleFracMatch[1] },
-        { type: "fixed", text: " / " },
-        { type: "slot", expected: simpleFracMatch[2] }
-      ],
-      orderStrict: true,
-      fullExpected: ans
-    };
-  }
+      // 5. 単位付き（例: "2π cm", "50°", "7.5点"）
+      const unitMatch = ans.match(/^(.+?)\s*(cm|mm|m|km|°|点|個|本|人|枚|通り)$/);
+      if (unitMatch) {
+        const unit = unitMatch[2];
+        const needsSpace = /^[a-zA-Z]+$/.test(unit);
+        return {
+          parts: [
+            { type: "slot", expected: unitMatch[1].trim() },
+            { type: "fixed", text: (needsSpace ? " " : "") + unit }
+          ],
+          orderStrict: false,
+          fullExpected: ans
+        };
+      }
 
-  // 7. デフォルト（1枠）
-  return {
-    parts: [
-      { type: "slot", expected: ans }
-    ],
-    orderStrict: false,
-    fullExpected: ans
-  };
-}
+      // 6. 単純な分数（例: "1/6", "5/36"）
+      const simpleFracMatch = ans.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+      if (simpleFracMatch) {
+        return {
+          parts: [
+            { type: "slot", expected: simpleFracMatch[1] },
+            { type: "fixed", text: " / " },
+            { type: "slot", expected: simpleFracMatch[2] }
+          ],
+          orderStrict: true,
+          fullExpected: ans
+        };
+      }
+
+      // 7. デフォルト（単一入力枠：漢字読みなど）
+      return {
+        parts: [
+          { type: "slot", expected: ans }
+        ],
+        orderStrict: false,
+        fullExpected: ans
+      };
+    }
 
     function renderTemplateInputs(spec) {
       const container = document.getElementById("template-area");
@@ -583,10 +576,10 @@ function buildTemplateSpec(rawAnswer) {
           input.type = "text";
           input.className = "slot-input";
           input.dataset.expected = part.expected;
+          input.size = Math.max(4, (part.expected || "").length + 2);
           input.autocomplete = "off";
           input.autocapitalize = "off";
           input.spellcheck = false;
-          // タッチ端末ではOSキーボードを出さず下部カスタムテンキーを使用
           if (!allowDirectKeyboard) {
             input.readOnly = true;
             input.inputMode = "none";
@@ -721,11 +714,17 @@ function buildTemplateSpec(rawAnswer) {
         setScreen("math-menu");
         return;
       }
+      if (subjectCode === "Ja") {
+        quizParentScreen = "home";
+        await startQuizSet("国語_漢字読み", "Ja_READ_", 15);
+        return;
+      }
       quizParentScreen = "home";
-      await startQuizSet(`${subjectCode}_`, 15);
+      await startQuizSet("数学_都立問", `${subjectCode}_`, 15);
     }
 
-    async function startQuizSet(prefix, setSize = 15) {
+    async function startQuizSet(sheetName, prefix, setSize = 15) {
+      activeSheet = sheetName;
       activePrefix = prefix;
       activeSetSize = setSize;
       correctCount = 0;
@@ -735,7 +734,7 @@ function buildTemplateSpec(rawAnswer) {
       setScreen("loading");
 
       try {
-        const rows = await fetchSheetQuestions(TARGET_SHEET_NAME);
+        const rows = await fetchSheetQuestions(sheetName);
         currentQuizList = rows
           .filter(item => {
             const pid = getProblemId(item);
@@ -751,7 +750,7 @@ function buildTemplateSpec(rawAnswer) {
 
       if (currentQuizList.length === 0) {
         document.getElementById("question-text").innerText =
-          `「${TARGET_SHEET_NAME}」に「${prefix}001」形式の問題が見つかりません。`;
+          `「${sheetName}」に「${prefix}001」形式の問題が見つかりません。`;
         document.getElementById("template-area").innerHTML = "";
         document.getElementById("submit-answer-btn").disabled = true;
         document.getElementById("unit-badge").innerText = prefix;
@@ -762,7 +761,7 @@ function buildTemplateSpec(rawAnswer) {
     }
 
     function retryCurrentSet() {
-      startQuizSet(activePrefix, activeSetSize);
+      startQuizSet(activeSheet, activePrefix, activeSetSize);
     }
 
     function showQuestion(index) {
