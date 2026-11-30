@@ -32,7 +32,7 @@
 
   <script>
     // ⚠️ ここにGASでデプロイしたWebアプリURLを貼り付けます
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwVKPC1RqRdb3ztKvX8qPNSOqugk6FT_Wf8nmjbNeSDOCtGfw62SkJmy6Af9-ooYHn9NA/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5dEs_PGih-QsfYdSsfjjgWu7mQ_nerQ/exec";
 
     let quizList = [];
     let currentIndex = 0;
