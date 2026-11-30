@@ -15,38 +15,47 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     .card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
     h1, h2 { text-align: center; margin-top: 0; color: #2c3e50; }
     p.subtitle { text-align: center; color: #666; font-size: 0.95em; margin-bottom: 24px; }
-    
-    /* ホーム画面・教科ボタン（くすみを含ませた程よいトーン） */
-    .subject-grid { display: flex; flex-direction: column; gap: 14px; }
+
+    /* ホーム画面・教科ボタン */
+    .subject-grid, .mode-grid { display: flex; flex-direction: column; gap: 14px; }
     .subject-btn {
       display: block; width: 100%; padding: 16px; font-size: 18px; font-weight: bold;
       border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;
       color: #ffffff; text-align: center; text-decoration: none; box-shadow: 0 2px 5px rgba(0,0,0,0.08);
     }
     .subject-btn:hover { opacity: 0.9; transform: translateY(-1px); }
-    
+
     .btn-kokugo  { background-color: #e57373; } /* ピンク系 */
     .btn-suugaku { background-color: #4fb3bf; } /* 青系 */
     .btn-eigo    { background-color: #9575cd; } /* 紫系 */
     .btn-rika    { background-color: #81c784; } /* 緑系 */
     .btn-shakai  { background-color: #f0b27a; } /* 黄色/オレンジ系 */
 
-    /* クイズ画面 */
-    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+    /* 数学メニューボタン */
+    .mode-btn {
+      display: block; width: 100%; padding: 15px 18px; font-size: 17px; font-weight: bold;
+      border: 1.5px solid #b2ebf2; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;
+      background-color: #e0f7fa; color: #006064; text-align: left;
+    }
+    .mode-btn:hover { background-color: #b2ebf2; transform: translateY(-1px); }
+
+    /* クイズ・演習画面 */
+    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .back-btn { background: #eceff1; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: #455a64; font-size: 0.9em; }
     .back-btn:hover { background: #cfd8dc; }
     .unit-badge { font-weight: bold; padding: 4px 10px; border-radius: 20px; font-size: 0.85em; background: #e0e0e0; color: #424242; }
 
     .option-btn { display: block; width: 100%; margin: 10px 0; padding: 14px 16px; font-size: 16px; border: 1.5px solid #e0e0e0; border-radius: 8px; background: #fff; cursor: pointer; text-align: left; transition: background 0.2s; }
     .option-btn:hover:not(:disabled) { background: #f0f4f8; border-color: #90caf9; }
-    
+
     .feedback { font-weight: bold; padding: 14px; margin-top: 15px; border-radius: 8px; line-height: 1.5; }
     .correct { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
     .incorrect { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
-    
+
     .next-btn { width: 100%; margin-top: 15px; padding: 12px; background: #37474f; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
     .next-btn:hover { background: #263238; }
 
+    .proof-box { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-top: 12px; line-height: 1.6; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -66,33 +75,73 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     </div>
   </div>
 
-  <!-- 2. ローディング画面 -->
+  <!-- 2. 数学メニュー画面 -->
+  <div id="math-menu-screen" class="card hidden">
+    <div class="header-bar">
+      <button class="back-btn" onclick="showHomeScreen()">← 教科選択に戻る</button>
+      <span class="unit-badge">数学</span>
+    </div>
+
+    <h2>📐 数学メニュー</h2>
+    <p class="subtitle">学習モードを選択してください</p>
+
+    <div class="mode-grid">
+      <button class="mode-btn" onclick="startMathMode('single')">単問トレーニング</button>
+      <button class="mode-btn" onclick="startMathMode('proof')">証明問題</button>
+      <button class="mode-btn" onclick="startMathMode('toi')">問</button>
+    </div>
+  </div>
+
+  <!-- 3. ローディング画面 -->
   <div id="loading-screen" class="card hidden" style="text-align: center; color: #666;">
     <p>データを読み込んでいます...</p>
   </div>
 
-  <!-- 3. クイズ出題画面 -->
+  <!-- 4. クイズ出題画面（単問トレーニング用） -->
   <div id="quiz-screen" class="card hidden">
     <div class="header-bar">
-      <button class="back-btn" onclick="showHomeScreen()">← 教科選択に戻る</button>
+      <button class="back-btn" onclick="showMathMenuScreen()">← 数学メニューに戻る</button>
       <span id="unit-badge" class="unit-badge"></span>
     </div>
 
     <h3 id="question-text" style="margin-top: 10px; line-height: 1.4;"></h3>
     <div id="options-container"></div>
-    
+
     <div id="feedback" class="feedback hidden"></div>
     <button id="next-btn" class="next-btn hidden" onclick="loadNextQuestion()">次の問題へ</button>
   </div>
 
+  <!-- 5. 証明問題・問 演習画面 -->
+  <div id="math-extra-screen" class="card hidden">
+    <div class="header-bar">
+      <button class="back-btn" onclick="showMathMenuScreen()">← 数学メニューに戻る</button>
+      <span id="extra-mode-badge" class="unit-badge"></span>
+    </div>
+
+    <h3 id="extra-title" style="margin-top: 10px;"></h3>
+    <p id="extra-description" style="color: #555; line-height: 1.6;"></p>
+
+    <div id="extra-content" class="proof-box"></div>
+
+    <button class="next-btn" onclick="showMathMenuScreen()">メニューへ戻る</button>
+  </div>
+
   <script>
     // ⚠️ GASのWebアプリURLを設定してください
-    const GAS_WEB_APP_URL = "YOUR_GAS_WEB_APP_URL_HERE";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5dEs_PGih-QsfYdSsfjjgWu7mQ_nerQ/exec";
 
     let allQuizzes = [];      // スプレッドシートから取得した全データ
-    let currentQuizList = []; // 選択した教科で絞り込んだデータ
+    let currentQuizList = []; // 選択した教科・モードで絞り込んだデータ
     let currentIndex = 0;
     let studentId = "student_01";
+
+    function hideAllScreens() {
+      document.getElementById("home-screen").classList.add("hidden");
+      document.getElementById("math-menu-screen").classList.add("hidden");
+      document.getElementById("loading-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("math-extra-screen").classList.add("hidden");
+    }
 
     // 初回起動時：スプレッドシートから全問題をロードしておく
     async function initApp() {
@@ -106,20 +155,25 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
     // 教科を選択した時
     async function selectSubject(subjectName) {
-      document.getElementById("home-screen").classList.add("hidden");
+      if (subjectName === "数学") {
+        showMathMenuScreen();
+        return;
+      }
+
+      hideAllScreens();
       document.getElementById("loading-screen").classList.remove("hidden");
 
-      // まだデータを読み込んでいない場合は再取得
       if (allQuizzes.length === 0) {
         await initApp();
       }
 
-      // 「単元」列が選択した教科名と一致するものを抽出
       currentQuizList = allQuizzes.filter(q => q.unit === subjectName);
       currentIndex = 0;
 
-      document.getElementById("loading-screen").classList.add("hidden");
+      hideAllScreens();
       document.getElementById("quiz-screen").classList.remove("hidden");
+      document.querySelector("#quiz-screen .back-btn").innerText = "← 教科選択に戻る";
+      document.querySelector("#quiz-screen .back-btn").onclick = showHomeScreen;
 
       if (currentQuizList.length === 0) {
         document.getElementById("question-text").innerText = `「${subjectName}」の登録問題がまだありません。`;
@@ -131,11 +185,69 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       showQuestion(currentIndex);
     }
 
+    // 数学メニュー画面を表示
+    function showMathMenuScreen() {
+      hideAllScreens();
+      document.getElementById("math-menu-screen").classList.remove("hidden");
+    }
+
+    // 数学の各モード開始
+    async function startMathMode(mode) {
+      if (mode === "single") {
+        hideAllScreens();
+        document.getElementById("loading-screen").classList.remove("hidden");
+
+        if (allQuizzes.length === 0) {
+          await initApp();
+        }
+
+        // 「単元」が「数学」または「数学_単問」のものを抽出（既存の「数学」データにも対応）
+        currentQuizList = allQuizzes.filter(q => q.unit === "数学" || q.unit === "数学_単問");
+        currentIndex = 0;
+
+        hideAllScreens();
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        document.querySelector("#quiz-screen .back-btn").innerText = "← 数学メニューに戻る";
+        document.querySelector("#quiz-screen .back-btn").onclick = showMathMenuScreen;
+
+        if (currentQuizList.length === 0) {
+          document.getElementById("question-text").innerText = "「数学」の単問トレーニング問題がまだありません。";
+          document.getElementById("options-container").innerHTML = "";
+          document.getElementById("unit-badge").innerText = "数学 / 単問トレーニング";
+          return;
+        }
+
+        showQuestion(currentIndex);
+        return;
+      }
+
+      hideAllScreens();
+      document.getElementById("math-extra-screen").classList.remove("hidden");
+
+      if (mode === "proof") {
+        document.getElementById("extra-mode-badge").innerText = "数学 / 証明問題";
+        document.getElementById("extra-title").innerText = "証明問題";
+        document.getElementById("extra-description").innerText = "根拠となる性質や定義を順に整理して証明を組み立てるモードです。";
+        document.getElementById("extra-content").innerHTML =
+          "<strong>【練習例】</strong><br>" +
+          "連続する2つの偶数の和は偶数になることを説明しなさい。<br><br>" +
+          "<small style='color:#666;'>※今後、スプレッドシート連携や記述・穴埋め解答UIを追加できます。</small>";
+      } else if (mode === "toi") {
+        document.getElementById("extra-mode-badge").innerText = "数学 / 問";
+        document.getElementById("extra-title").innerText = "問";
+        document.getElementById("extra-description").innerText = "教科書やプリントの「問」レベルの演習問題に取り組むモードです。";
+        document.getElementById("extra-content").innerHTML =
+          "<strong>【練習例】</strong><br>" +
+          "一次関数 y = 2x + 3 において、x の増加量が 4 のときの y の増加量を求めなさい。<br><br>" +
+          "<small style='color:#666;'>※今後、問題リストや解答チェック機能を追加できます。</small>";
+      }
+    }
+
     // 問題の描画
     function showQuestion(index) {
       if (index >= currentQuizList.length) {
         document.getElementById("options-container").innerHTML = "";
-        document.getElementById("question-text").innerText = "🎉 この教科の本日の問題はすべて終了です！";
+        document.getElementById("question-text").innerText = "🎉 このモードの問題はすべて終了です！";
         document.getElementById("feedback").classList.add("hidden");
         document.getElementById("next-btn").classList.add("hidden");
         return;
@@ -144,7 +256,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       const q = currentQuizList[index];
       document.getElementById("unit-badge").innerText = `${q.unit} (問${index + 1}/${currentQuizList.length})`;
       document.getElementById("question-text").innerText = q.question;
-      
+
       const optionsContainer = document.getElementById("options-container");
       optionsContainer.innerHTML = "";
       document.getElementById("feedback").classList.add("hidden");
@@ -163,7 +275,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     function checkAnswer(selectedOption, questionData) {
       const isCorrect = selectedOption === questionData.answer;
       const feedbackEl = document.getElementById("feedback");
-      
+
       document.querySelectorAll(".option-btn").forEach(btn => btn.disabled = true);
 
       feedbackEl.classList.remove("hidden");
@@ -198,11 +310,10 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
     // ホーム画面へ戻る
     function showHomeScreen() {
-      document.getElementById("quiz-screen").classList.add("hidden");
+      hideAllScreens();
       document.getElementById("home-screen").classList.remove("hidden");
     }
 
-    // アプリ起動時に裏で問題データを取得しておく
     initApp();
   </script>
 </body>
