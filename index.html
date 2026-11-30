@@ -430,91 +430,118 @@ https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZ
     }
 
     // 模範解答から「表示テンプレート」と「期待する空欄値配列」を生成
-    function buildTemplateSpec(rawAnswer) {
-      const ans = String(rawAnswer ?? "").trim();
+// 模範解答から「表示テンプレート」と「期待する空欄値配列」を生成
+function buildTemplateSpec(rawAnswer) {
+  const ans = String(rawAnswer ?? "").trim();
 
-      // 1. 変域・不等式（例: "0 ≦ y ≦ 12" や "-18 ≦ y ≦ 0"）
-      const rangeMatch = ans.match(/^(.+?)\s*(≦|<=|≧|>=|<|>)\s*([a-zA-Z]+)\s*(≦|<=|≧|>=|<|>)\s*(.+)$/);
-      if (rangeMatch) {
-        return {
-          parts: [
-            { type: "slot", expected: rangeMatch[1].trim() },
-            { type: "fixed", text: ` ${rangeMatch[2]} ${rangeMatch[3]} ${rangeMatch[4]} ` },
-            { type: "slot", expected: rangeMatch[5].trim() }
-          ],
-          orderStrict: true,
-          fullExpected: ans
-        };
-      }
+  // 1. 連立方程式の解（例: "x = 1, y = -2" や "(x, y) = (1, -2)"） -> x = ｜入力欄｜, y = ｜入力欄｜ に変換
+  const simEqMatch1 = ans.match(/^x\s*=\s*([^,]+)\s*,\s*y\s*=\s*(.+)$/i);
+  if (simEqMatch1) {
+    return {
+      parts: [
+        { type: "fixed", text: "x = " },
+        { type: "slot", expected: simEqMatch1[1].trim() },
+        { type: "fixed", text: ", y = " },
+        { type: "slot", expected: simEqMatch1[2].trim() }
+      ],
+      orderStrict: true,
+      fullExpected: ans
+    };
+  }
+  
+  const simEqMatch2 = ans.match(/^\(\s*x\s*,\s*y\s*\)\s*=\s*\(\s*([^,]+)\s*,\s*([^()]+)\s*\)$/i);
+  if (simEqMatch2) {
+    return {
+      parts: [
+        { type: "fixed", text: "x = " },
+        { type: "slot", expected: simEqMatch2[1].trim() },
+        { type: "fixed", text: ", y = " },
+        { type: "slot", expected: simEqMatch2[2].trim() }
+      ],
+      orderStrict: true,
+      fullExpected: ans
+    };
+  }
 
-      // 2. 座標（例: "(3, 3)" または "(x, y) = (1, -2)"）
-      const coordMatch = ans.match(/^\(\s*([^()]+)\s*\)$/);
-      if (coordMatch) {
-        return {
-          parts: [
-            { type: "fixed", text: "(" },
-            { type: "slot", expected: coordMatch[1].trim() },
-            { type: "fixed", text: ")" }
-          ],
-          orderStrict: true,
-          fullExpected: ans
-        };
-      }
+  // 2. 変域・不等式（例: "0 ≦ y ≦ 12" や "-18 ≦ y ≦ 0"）
+  const rangeMatch = ans.match(/^(.+?)\s*(≦|<=|≧|>=|<|>)\s*([a-zA-Z]+)\s*(≦|<=|≧|>=|<|>)\s*(.+)$/);
+  if (rangeMatch) {
+    return {
+      parts: [
+        { type: "slot", expected: rangeMatch[1].trim() },
+        { type: "fixed", text: ` ${rangeMatch[2]} ${rangeMatch[3]} ${rangeMatch[4]} ` },
+        { type: "slot", expected: rangeMatch[5].trim() }
+      ],
+      orderStrict: true,
+      fullExpected: ans
+    };
+  }
 
-      // 3. 方程式・解の表記（例: "x = 1", "x = -5, 2", "(x, y) = (1, -2)"）
-      const eqMatch = ans.match(/^([a-zA-Z(),\s]+=\s*)(.+)$/);
-      if (eqMatch) {
-        const prefix = eqMatch[1];
-        const rhs = eqMatch[2].trim();
-        const isCoordRhs = /^\(\s*[^()]+\s*\)$/.test(rhs);
-        return {
-          parts: [
-            { type: "fixed", text: prefix },
-            { type: "slot", expected: rhs }
-          ],
-          orderStrict: isCoordRhs,
-          fullExpected: ans
-        };
-      }
+  // 3. 座標（例: "(3, 3)"）
+  const coordMatch = ans.match(/^\(\s*([^()]+)\s*\)$/);
+  if (coordMatch) {
+    return {
+      parts: [
+        { type: "fixed", text: "(" },
+        { type: "slot", expected: coordMatch[1].trim() },
+        { type: "fixed", text: ")" }
+      ],
+      orderStrict: true,
+      fullExpected: ans
+    };
+  }
 
-      // 4. 単位付き（例: "2π cm", "50°", "7.5点"）
-      const unitMatch = ans.match(/^(.+?)\s*(cm|mm|m|km|°|点|個|本|人|枚|通り)$/);
-      if (unitMatch) {
-        const unit = unitMatch[2];
-        const needsSpace = /^[a-zA-Z]+$/.test(unit);
-        return {
-          parts: [
-            { type: "slot", expected: unitMatch[1].trim() },
-            { type: "fixed", text: (needsSpace ? " " : "") + unit }
-          ],
-          orderStrict: false,
-          fullExpected: ans
-        };
-      }
+  // 4. 一元一次・二次方程式などの解（例: "x = 1", "x = -5, 2"）
+  const eqMatch = ans.match(/^([a-zA-Z]\s*=\s*)(.+)$/);
+  if (eqMatch) {
+    return {
+      parts: [
+        { type: "fixed", text: eqMatch[1] },
+        { type: "slot", expected: eqMatch[2].trim() }
+      ],
+      orderStrict: false,
+      fullExpected: ans
+    };
+  }
 
-      // 5. 単純な分数（例: "1/6", "5/36" — 空白やルート・±を含む式は1枠で柔軟に判定）
-      const simpleFracMatch = ans.match(/^(-?\d+)\s*\/\s*(\d+)$/);
-      if (simpleFracMatch) {
-        return {
-          parts: [
-            { type: "slot", expected: simpleFracMatch[1] },
-            { type: "fixed", text: " / " },
-            { type: "slot", expected: simpleFracMatch[2] }
-          ],
-          orderStrict: true,
-          fullExpected: ans
-        };
-      }
+  // 5. 単位付き（例: "2π cm", "50°", "7.5点"）
+  const unitMatch = ans.match(/^(.+?)\s*(cm|mm|m|km|°|点|個|本|人|枚|通り)$/);
+  if (unitMatch) {
+    const unit = unitMatch[2];
+    const needsSpace = /^[a-zA-Z]+$/.test(unit);
+    return {
+      parts: [
+        { type: "slot", expected: unitMatch[1].trim() },
+        { type: "fixed", text: (needsSpace ? " " : "") + unit }
+      ],
+      orderStrict: false,
+      fullExpected: ans
+    };
+  }
 
-      // 6. デフォルト（単一入力枠）
-      return {
-        parts: [
-          { type: "slot", expected: ans }
-        ],
-        orderStrict: false,
-        fullExpected: ans
-      };
-    }
+  // 6. 単純な分数（例: "1/6", "5/36"）
+  const simpleFracMatch = ans.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+  if (simpleFracMatch) {
+    return {
+      parts: [
+        { type: "slot", expected: simpleFracMatch[1] },
+        { type: "fixed", text: " / " },
+        { type: "slot", expected: simpleFracMatch[2] }
+      ],
+      orderStrict: true,
+      fullExpected: ans
+    };
+  }
+
+  // 7. デフォルト（1枠）
+  return {
+    parts: [
+      { type: "slot", expected: ans }
+    ],
+    orderStrict: false,
+    fullExpected: ans
+  };
+}
 
     function renderTemplateInputs(spec) {
       const container = document.getElementById("template-area");
