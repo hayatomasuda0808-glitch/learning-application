@@ -14,7 +14,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif;
       max-width: 640px;
       margin: 0 auto;
-      padding: 16px 16px 265px;
+      padding: 16px 16px 305px;
       background-color: #f7f9fb;
       color: #333;
       touch-action: pan-y;
@@ -83,15 +83,48 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       font-size: 0.82em; background: #e0e0e0; color: #424242;
     }
 
-    /* テンプレート入力欄（1行維持・スマホ最適化） */
+    /* ローディング＆波打つドット */
+    .loading-text {
+      font-size: 16px;
+      font-weight: bold;
+      color: #546e7a;
+      margin: 12px 0;
+    }
+    .loading-dots span {
+      display: inline-block;
+      animation: dotWave 1.2s infinite ease-in-out;
+    }
+    .loading-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .loading-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    @keyframes dotWave {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.35;
+      }
+      30% {
+        transform: translateY(-6px);
+        opacity: 1;
+      }
+    }
+
+    /* テンプレート入力欄（1行維持・高さ固定・スマホ最適化） */
     .template-area {
+      position: relative;
       display: flex;
       flex-wrap: nowrap;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      height: 56px;
+      min-height: 56px;
+      max-height: 56px;
+      line-height: 1.2;
       margin: 16px 0 10px;
-      padding: 12px 8px;
+      padding: 0 10px;
       background: #f4f8fb;
       border: 1.5px dashed #b0bec5;
       border-radius: 10px;
@@ -99,6 +132,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       font-weight: bold;
       color: #1f2d3d;
       overflow-x: auto;
+      overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
     }
     .fixed-part {
@@ -107,11 +141,13 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       flex-shrink: 0;
     }
     .slot-input {
+      height: 38px;
       min-width: 54px;
       max-width: 220px;
       width: auto;
-      padding: 6px 8px;
+      padding: 4px 8px;
       font-size: 17px;
+      line-height: 1.2;
       font-weight: bold;
       text-align: center;
       color: #0d47a1;
@@ -133,10 +169,13 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       border-color: #cfd8dc;
     }
 
-    /* 漢字読み用：点線枠に直接入力表示 */
+    /* 漢字読み用：点線枠に直接入力表示（高さ固定） */
     .template-area.flick-direct-box {
-      min-height: 54px;
-      padding: 12px 16px;
+      height: 56px;
+      min-height: 56px;
+      max-height: 56px;
+      line-height: 1.2;
+      padding: 0 14px;
       background: #fffafa;
       border: 2px dashed #e57373;
       border-radius: 10px;
@@ -150,55 +189,88 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
     .flick-direct-text {
       font-size: 20px;
+      line-height: 1.2;
       font-weight: bold;
       letter-spacing: 0.08em;
       color: #b71c1c;
-      word-break: break-all;
+      white-space: nowrap;
     }
     .flick-placeholder {
       font-size: 15px;
+      line-height: 1.2;
       font-weight: normal;
       letter-spacing: normal;
       color: #90a4ae;
+      white-space: nowrap;
     }
 
     @media (max-width: 600px) {
       .template-area {
         gap: 4px;
-        padding: 10px 6px;
+        height: 54px;
+        min-height: 54px;
+        max-height: 54px;
+        padding: 0 8px;
         font-size: 15px;
       }
       .slot-input {
+        height: 36px;
         min-width: 46px;
-        padding: 5px 6px;
+        padding: 4px 6px;
         font-size: 16px;
       }
       .template-area.flick-direct-box {
-        padding: 11px 12px;
+        height: 54px;
+        min-height: 54px;
+        max-height: 54px;
+        padding: 0 12px;
       }
     }
 
-    .submit-btn {
-      width: 100%; margin-top: 10px; padding: 13px;
-      background: #0277bd; color: #ffffff; border: none;
-      border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
+    .action-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      background: #0277bd;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s ease;
     }
-    .submit-btn:hover:not(:disabled) { background: #01579b; }
-    .submit-btn:disabled { background: #b0bec5; cursor: not-allowed; }
+    .action-btn:hover { background: #01579b; }
+    .action-btn.is-next {
+      background: #37474f;
+    }
+    .action-btn.is-next:hover {
+      background: #263238;
+    }
 
     .feedback {
-      font-weight: bold; padding: 13px 14px; margin-top: 14px;
-      border-radius: 8px; line-height: 1.55;
+      font-weight: bold;
+      padding: 13px 14px;
+      margin-top: 12px;
+      border-radius: 8px;
+      line-height: 1.55;
     }
     .correct { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
     .incorrect { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
 
-    .next-btn {
-      width: 100%; margin-top: 12px; padding: 12px;
-      background: #37474f; color: #ffffff; border: none;
-      border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
+    .secondary-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      background: #37474f;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
-    .next-btn:hover { background: #263238; }
+    .secondary-btn:hover { background: #263238; }
 
     .score-summary {
       background: #f0f4f8; border: 2px solid #90caf9;
@@ -223,24 +295,47 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       margin: 0 auto;
     }
 
-    /* 数学テンキー */
-    .symbol-strip {
+    /* 数学最上段（a, b + 記号） */
+    .math-top-row {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
       gap: 5px;
       margin-bottom: 6px;
     }
-    .numpad-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+    .key-var {
+      padding: 7px 2px;
+      font-size: 15px;
+      font-weight: bold;
+      border: 1px solid #81d4fa;
+      border-radius: 7px;
+      background: #e1f5fe;
+      color: #01579b;
+      cursor: pointer;
+      user-select: none;
+    }
+    .key-var:active:not(:disabled) {
+      background: #b3e5fc;
+    }
+    .key-sym {
+      padding: 7px 2px;
+      font-size: 14px;
+      font-weight: bold;
+      border: 1px solid #c5d2dc;
+      border-radius: 7px;
+      background: #f4f8fb;
+      color: #263238;
+      cursor: pointer;
+      user-select: none;
+    }
+    .key-sym:active:not(:disabled) {
+      background: #d7e5f0;
     }
 
-    /* iPhone風 5列×4行 フリックパッド */
+    /* 5列×4行 フリックパッド（数学・国語共通構造） */
     .iphone-flick-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      grid-template-rows: repeat(4, 48px);
+      grid-template-rows: repeat(4, 46px);
       gap: 6px;
     }
     .flick-key {
@@ -288,47 +383,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     .flick-enter-tall:active:not(:disabled) {
       background: #005ecb;
     }
-
-    .key-btn {
-      padding: 9px 2px;
-      font-size: 16px;
-      font-weight: bold;
-      border: 1px solid #c5d2dc;
-      border-radius: 7px;
-      background: #ffffff;
-      color: #263238;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.12s, transform 0.08s;
-    }
-    .key-btn:active:not(:disabled) {
-      transform: scale(0.96);
-      background: #d7e5f0;
-    }
-    .key-btn:disabled, .flick-key:disabled, .flick-enter-tall:disabled {
+    .flick-key:disabled, .flick-enter-tall:disabled, .key-var:disabled, .key-sym:disabled {
       opacity: 0.45;
       cursor: not-allowed;
-    }
-    .key-sym {
-      padding: 8px 2px;
-      font-size: 15px;
-      background: #f4f8fb;
-      color: #0d47a1;
-    }
-    .key-bs {
-      background: #fdecea;
-      color: #b71c1c;
-      border-color: #f5c6cb;
-    }
-    .key-clear {
-      background: #fff8e1;
-      color: #e65100;
-      border-color: #ffe082;
-    }
-    .key-enter {
-      background: #0277bd;
-      color: #ffffff;
-      border-color: #01579b;
     }
 
     .hidden { display: none !important; }
@@ -341,11 +398,11 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     <h1>📖 小テストトレーニング</h1>
     <p class="subtitle">挑戦する教科を選択してください</p>
     <div class="subject-grid">
-      <button type="button" class="subject-btn btn-kokugo" onclick="selectSubject('Ja')">🌸 国語 (Ja)</button>
-      <button type="button" class="subject-btn btn-suugaku" onclick="selectSubject('Ma')">📐 数学 (Ma)</button>
-      <button type="button" class="subject-btn btn-eigo" onclick="selectSubject('En')">🔤 英語 (En)</button>
-      <button type="button" class="subject-btn btn-rika" onclick="selectSubject('Sc')">🧪 理科 (Sc)</button>
-      <button type="button" class="subject-btn btn-shakai" onclick="selectSubject('SS')">🗾 社会 (SS)</button>
+      <button type="button" class="subject-btn btn-kokugo" onclick="selectSubject('Ja')">🌸 国語</button>
+      <button type="button" class="subject-btn btn-suugaku" onclick="selectSubject('Ma')">📐 数学</button>
+      <button type="button" class="subject-btn btn-eigo" onclick="selectSubject('En')">🔤 英語</button>
+      <button type="button" class="subject-btn btn-rika" onclick="selectSubject('Sc')">🧪 理科</button>
+      <button type="button" class="subject-btn btn-shakai" onclick="selectSubject('SS')">🗾 社会</button>
     </div>
   </div>
 
@@ -353,7 +410,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
   <div id="kokugo-menu-screen" class="card hidden">
     <div class="header-bar">
       <button type="button" class="back-btn" onclick="goBack()">← 教科選択に戻る</button>
-      <span class="unit-badge">国語 (Ja)</span>
+      <span class="unit-badge">国語</span>
     </div>
     <h2>🌸 国語メニュー</h2>
     <p class="subtitle">学習モードを選択してください（15問セット）</p>
@@ -364,7 +421,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
   <div id="math-menu-screen" class="card hidden">
     <div class="header-bar">
       <button type="button" class="back-btn" onclick="goBack()">← 教科選択に戻る</button>
-      <span class="unit-badge">数学 (Ma)</span>
+      <span class="unit-badge">数学</span>
     </div>
     <h2>📐 数学メニュー</h2>
     <p class="subtitle">学習モードを選択してください（15問セット）</p>
@@ -372,8 +429,10 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
   </div>
 
   <!-- 4. ローディング画面 -->
-  <div id="loading-screen" class="card hidden" style="text-align: center; color: #666;">
-    <p>問題を読み込んでいます...</p>
+  <div id="loading-screen" class="card hidden" style="text-align: center;">
+    <p class="loading-text">
+      問題を読み込んでいます<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+    </p>
   </div>
 
   <!-- 5. 出題画面 -->
@@ -388,9 +447,11 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     <!-- テンプレート空欄 / 漢字読み直接入力エリア -->
     <div id="template-area" class="template-area"></div>
 
-    <button type="button" id="submit-answer-btn" class="submit-btn" onclick="submitTypedAnswer()">解答する</button>
+    <!-- 解答前：解答する / 解答後：次の問題へ -->
+    <button type="button" id="main-action-btn" class="action-btn" onclick="handleMainActionButton()">解答する</button>
+
+    <!-- 解説・正誤フィードバック -->
     <div id="feedback" class="feedback hidden"></div>
-    <button type="button" id="next-btn" class="next-btn hidden" onclick="loadNextQuestion()">次の問題へ</button>
   </div>
 
   <!-- 6. 結果画面 -->
@@ -401,50 +462,55 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       <div id="score-text" class="score-number">0 / 0 問</div>
       <div id="time-summary" style="color: #555; font-size: 0.92em;"></div>
     </div>
-    <button type="button" class="submit-btn" onclick="retryCurrentSet()">もう一度このセットを解く</button>
-    <button type="button" class="next-btn" onclick="goBack()">メニューへ戻る</button>
+    <button type="button" class="action-btn" onclick="retryCurrentSet()">もう一度このセットを解く</button>
+    <button type="button" class="secondary-btn" onclick="goBack()">メニューへ戻る</button>
   </div>
 
   <!-- 画面下部 常設パッド -->
   <div id="keypad-dock" class="keypad-dock hidden" aria-label="入力パッド">
     <div class="keypad-inner">
 
-      <!-- 数学用テンキー -->
+      <!-- 数学用フリックテンキー（5列×4行 + 最上段a, b） -->
       <div id="math-keypad">
-        <div class="symbol-strip">
-          <button type="button" class="key-btn key-sym" onclick="insertToken('-')">-</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('±')">±</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('√')">√</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('π')">π</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('°')">°</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken(',')">,</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('x')">x</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('y')">y</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('=')">=</button>
+        <div class="math-top-row">
+          <button type="button" class="key-var" onclick="insertToken('a')">a</button>
+          <button type="button" class="key-var" onclick="insertToken('b')">b</button>
+          <button type="button" class="key-sym" onclick="insertToken('x')">x</button>
+          <button type="button" class="key-sym" onclick="insertToken('y')">y</button>
+          <button type="button" class="key-sym" onclick="insertToken('=')">=</button>
+          <button type="button" class="key-sym" onclick="insertToken('±')">±</button>
+          <button type="button" class="key-sym" onclick="insertToken('√')">√</button>
+          <button type="button" class="key-sym" onclick="insertToken('π')">π</button>
+          <button type="button" class="key-sym" onclick="insertToken('°')">°</button>
         </div>
-        <div class="numpad-grid">
-          <button type="button" class="key-btn" onclick="insertToken('7')">7</button>
-          <button type="button" class="key-btn" onclick="insertToken('8')">8</button>
-          <button type="button" class="key-btn" onclick="insertToken('9')">9</button>
-          <button type="button" class="key-btn key-clear" onclick="clearActiveSlot()">クリア</button>
-          <button type="button" class="key-btn key-bs" onclick="backspaceActiveSlot()">BS</button>
 
-          <button type="button" class="key-btn" onclick="insertToken('4')">4</button>
-          <button type="button" class="key-btn" onclick="insertToken('5')">5</button>
-          <button type="button" class="key-btn" onclick="insertToken('6')">6</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('(')">(</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken(')')">)</button>
+        <div class="iphone-flick-grid">
+          <!-- 1行目: なし, 1, 2, 3, BS -->
+          <div class="flick-empty"></div>
+          <button type="button" class="flick-key" data-math-flick="1">1</button>
+          <button type="button" class="flick-key" data-math-flick="2">2</button>
+          <button type="button" class="flick-key" data-math-flick="3">3</button>
+          <button type="button" class="flick-key flick-func" onclick="backspaceActiveSlot()">BS</button>
 
-          <button type="button" class="key-btn" onclick="insertToken('1')">1</button>
-          <button type="button" class="key-btn" onclick="insertToken('2')">2</button>
-          <button type="button" class="key-btn" onclick="insertToken('3')">3</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('/')">/</button>
-          <button type="button" id="math-enter-btn" class="key-btn key-enter" onclick="handleKeypadAction()">決定</button>
+          <!-- 2行目: なし, 4, 5, 6, 次枠 -->
+          <div class="flick-empty"></div>
+          <button type="button" class="flick-key" data-math-flick="4">4</button>
+          <button type="button" class="flick-key" data-math-flick="5">5</button>
+          <button type="button" class="flick-key" data-math-flick="6">6</button>
+          <button type="button" class="flick-key flick-func" onclick="focusNextSlot()">次枠</button>
 
-          <button type="button" class="key-btn" style="grid-column: span 2;" onclick="insertToken('0')">0</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken('.')">.</button>
-          <button type="button" class="key-btn key-sym" onclick="focusNextSlot()">次枠</button>
-          <button type="button" class="key-btn key-sym" onclick="insertToken(' ')">空白</button>
+          <!-- 3行目: なし, 7, 8, 9, 決定（次へに変わる／4行目と結合） -->
+          <div class="flick-empty"></div>
+          <button type="button" class="flick-key" data-math-flick="7">7</button>
+          <button type="button" class="flick-key" data-math-flick="8">8</button>
+          <button type="button" class="flick-key" data-math-flick="9">9</button>
+          <button type="button" id="math-enter-btn" class="flick-enter-tall" onclick="handleKeypadAction()">決定</button>
+
+          <!-- 4行目: (or), 0, .or/, なし, （決定と結合） -->
+          <button type="button" class="flick-key flick-func" data-math-flick="paren">(</button>
+          <button type="button" class="flick-key" data-math-flick="0">0</button>
+          <button type="button" class="flick-key flick-func" data-math-flick="dotSlash">.</button>
+          <div class="flick-empty"></div>
         </div>
       </div>
 
@@ -511,7 +577,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
         id: "ma_toritsu",
         subject: "Ma",
         menuScreen: "math-menu",
-        label: "📘 都立問題セット (Ma_TORITSU / 15問)",
+        label: "📘 都立 小問集 (15問)",
         sheet: "数学_都立問",
         prefix: "Ma_TORITSU_",
         setSize: 15,
@@ -565,6 +631,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     let currentScreen = "home";
     let quizParentScreen = "home";
     let questionStartTime = 0;
+    let isAnsweredCurrent = false;
 
     let activeInputMode = "math";
     let flickAnswerText = "";
@@ -575,6 +642,23 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     let activeSlotIndex = 0;
     let currentTemplateMeta = { orderStrict: false, slotsCount: 1 };
 
+    // 数学フリック定義: [タップ, 左, 上, 右, 下]
+    const MATH_FLICK_MAP = {
+      "1": ["1", "-", ",", "1", "1"],
+      "2": ["2", "a", "2", "b", "2"],
+      "3": ["3", "x", "3", "y", "3"],
+      "4": ["4", "4", "4", "4", "4"],
+      "5": ["5", "5", "5", "5", "5"],
+      "6": ["6", "6", "6", "6", "6"],
+      "7": ["7", "7", "7", "7", "7"],
+      "8": ["8", "8", "8", "8", "8"],
+      "9": ["9", "9", "9", "9", "9"],
+      "0": ["0", "0", "0", "0", "0"],
+      "paren": ["(", "(", "(", ")", ")"],
+      "dotSlash": [".", ".", "/", ",", "-"]
+    };
+
+    // 国語フリック定義: [タップ, 左(い), 上(う), 右(え), 下(お)]
     const FLICK_MAP = {
       "あ": ["あ", "い", "う", "え", "お"],
       "か": ["か", "き", "く", "け", "こ"],
@@ -649,56 +733,62 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       });
     }
 
-    function initFlickPad() {
-      document.querySelectorAll(".flick-key[data-flick]").forEach((btn) => {
-        const keyId = btn.dataset.flick;
-        const chars = FLICK_MAP[keyId];
-        if (!chars) return;
+    function bindFlickButtonEvents(btn, keyId, charMap) {
+      const chars = charMap[keyId];
+      if (!chars) return;
 
-        let startX = 0;
-        let startY = 0;
-        let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
 
-        btn.addEventListener("pointerdown", (e) => {
-          if (btn.disabled) return;
-          startX = e.clientX;
-          startY = e.clientY;
-          moved = false;
-        });
+      btn.addEventListener("pointerdown", (e) => {
+        if (btn.disabled || isAnsweredCurrent) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+      });
 
-        btn.addEventListener("pointermove", (e) => {
-          if (btn.disabled) return;
-          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 18) {
-            moved = true;
-          }
-        });
+      btn.addEventListener("pointermove", (e) => {
+        if (btn.disabled || isAnsweredCurrent) return;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 18) {
+          moved = true;
+        }
+      });
 
-        btn.addEventListener("pointerup", (e) => {
-          if (btn.disabled) return;
-          const dx = e.clientX - startX;
-          const dy = e.clientY - startY;
+      btn.addEventListener("pointerup", (e) => {
+        if (btn.disabled || isAnsweredCurrent) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
 
-          if (moved && Math.hypot(dx, dy) > 18) {
-            let dirIdx = 0;
-            if (Math.abs(dx) > Math.abs(dy)) {
-              dirIdx = dx < 0 ? 1 : 3;
-            } else {
-              dirIdx = dy < 0 ? 2 : 4;
-            }
-            insertToken(chars[dirIdx]);
-            tapCycleState = { keyId: "", charIndex: 0, lastTime: 0 };
+        if (moved && Math.hypot(dx, dy) > 18) {
+          let dirIdx = 0;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            dirIdx = dx < 0 ? 1 : 3;
           } else {
-            const now = Date.now();
-            if (tapCycleState.keyId === keyId && now - tapCycleState.lastTime < 900) {
-              const nextCharIdx = (tapCycleState.charIndex + 1) % chars.length;
-              replaceLastChar(chars[nextCharIdx]);
-              tapCycleState = { keyId, charIndex: nextCharIdx, lastTime: now };
-            } else {
-              insertToken(chars[0]);
-              tapCycleState = { keyId, charIndex: 0, lastTime: now };
-            }
+            dirIdx = dy < 0 ? 2 : 4;
           }
-        });
+          insertToken(chars[dirIdx]);
+          tapCycleState = { keyId: "", charIndex: 0, lastTime: 0 };
+        } else {
+          const now = Date.now();
+          if (tapCycleState.keyId === keyId && now - tapCycleState.lastTime < 900) {
+            const nextCharIdx = (tapCycleState.charIndex + 1) % chars.length;
+            replaceLastChar(chars[nextCharIdx]);
+            tapCycleState = { keyId, charIndex: nextCharIdx, lastTime: now };
+          } else {
+            insertToken(chars[0]);
+            tapCycleState = { keyId, charIndex: 0, lastTime: now };
+          }
+        }
+      });
+    }
+
+    function initPads() {
+      document.querySelectorAll(".flick-key[data-flick]").forEach((btn) => {
+        bindFlickButtonEvents(btn, btn.dataset.flick, FLICK_MAP);
+      });
+      document.querySelectorAll(".flick-key[data-math-flick]").forEach((btn) => {
+        bindFlickButtonEvents(btn, btn.dataset.mathFlick, MATH_FLICK_MAP);
       });
     }
 
@@ -739,8 +829,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
 
     function replaceLastChar(newChar) {
+      if (isAnsweredCurrent) return;
       if (isFlickMode()) {
-        if (document.getElementById("submit-answer-btn").disabled || flickAnswerText.length === 0) return;
+        if (flickAnswerText.length === 0) return;
         flickAnswerText = flickAnswerText.slice(0, -1) + newChar;
         renderFlickDirectBox(false);
         return;
@@ -751,8 +842,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
 
     function cycleDakutenSmall() {
+      if (isAnsweredCurrent) return;
       if (isFlickMode()) {
-        if (document.getElementById("submit-answer-btn").disabled || flickAnswerText.length === 0) return;
+        if (flickAnswerText.length === 0) return;
         const last = flickAnswerText.slice(-1);
         if (TRANSFORM_CHAIN[last]) {
           flickAnswerText = flickAnswerText.slice(0, -1) + TRANSFORM_CHAIN[last];
@@ -779,7 +871,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       } else {
         flickPad.classList.add("hidden");
         mathPad.classList.remove("hidden");
-        document.body.style.paddingBottom = "250px";
+        document.body.style.paddingBottom = "305px";
       }
     }
 
@@ -1060,14 +1152,14 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
 
     function focusNextSlot() {
-      if (isFlickMode() || slotElements.length <= 1) return;
+      if (isAnsweredCurrent || isFlickMode() || slotElements.length <= 1) return;
       const next = (activeSlotIndex + 1) % slotElements.length;
       setActiveSlot(next, true);
     }
 
     function insertToken(token) {
+      if (isAnsweredCurrent) return;
       if (isFlickMode()) {
-        if (document.getElementById("submit-answer-btn").disabled) return;
         flickAnswerText += token;
         renderFlickDirectBox(false);
         return;
@@ -1085,8 +1177,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
 
     function backspaceActiveSlot() {
+      if (isAnsweredCurrent) return;
       if (isFlickMode()) {
-        if (document.getElementById("submit-answer-btn").disabled || flickAnswerText.length === 0) return;
+        if (flickAnswerText.length === 0) return;
         flickAnswerText = flickAnswerText.slice(0, -1);
         renderFlickDirectBox(false);
         return;
@@ -1105,19 +1198,6 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
         el.value = el.value.slice(0, start - 1) + el.value.slice(end);
         try { el.setSelectionRange(start - 1, start - 1); } catch (_) {}
       }
-    }
-
-    function clearActiveSlot() {
-      if (isFlickMode()) {
-        if (document.getElementById("submit-answer-btn").disabled) return;
-        flickAnswerText = "";
-        renderFlickDirectBox(false);
-        return;
-      }
-
-      const el = slotElements[activeSlotIndex];
-      if (!el || el.disabled) return;
-      el.value = "";
     }
 
     function compareListValues(userVal, expectedVal, orderStrict) {
@@ -1187,6 +1267,22 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       }
     }
 
+    function setMainActionButtonState(isNext) {
+      isAnsweredCurrent = isNext;
+      const mainBtn = document.getElementById("main-action-btn");
+      if (isNext) {
+        mainBtn.textContent = "次の問題へ";
+        mainBtn.classList.add("is-next");
+        document.getElementById("math-enter-btn").textContent = "次へ";
+        document.getElementById("kokugo-enter-btn").textContent = "次へ";
+      } else {
+        mainBtn.textContent = "解答する";
+        mainBtn.classList.remove("is-next");
+        document.getElementById("math-enter-btn").textContent = "決定";
+        document.getElementById("kokugo-enter-btn").textContent = "決定";
+      }
+    }
+
     async function startQuizByModeId(modeId) {
       const mode = QUIZ_MODES[modeId];
       if (!mode) return;
@@ -1219,11 +1315,13 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
         document.getElementById("question-text").innerText =
           `「${mode.sheet}」に「${mode.prefix}001」形式の問題が見つかりません。`;
         document.getElementById("template-area").innerHTML = "";
-        document.getElementById("submit-answer-btn").disabled = true;
+        document.getElementById("main-action-btn").classList.add("hidden");
+        document.getElementById("feedback").classList.add("hidden");
         document.getElementById("unit-badge").innerText = mode.prefix;
         return;
       }
 
+      document.getElementById("main-action-btn").classList.remove("hidden");
       showQuestion(currentIndex);
     }
 
@@ -1250,22 +1348,17 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       const spec = buildTemplateSpec(expectedRaw);
       renderTemplateInputs(spec);
 
-      document.getElementById("submit-answer-btn").disabled = false;
+      setMainActionButtonState(false);
       document.getElementById("feedback").classList.add("hidden");
-      document.getElementById("next-btn").classList.add("hidden");
-      document.getElementById("math-enter-btn").textContent = "決定";
-      document.getElementById("kokugo-enter-btn").textContent = "決定";
       tapCycleState = { keyId: "", charIndex: 0, lastTime: 0 };
 
       questionStartTime = Date.now();
     }
 
     function submitTypedAnswer() {
+      if (isAnsweredCurrent) return;
       const q = currentQuizList[currentIndex];
       if (!q) return;
-
-      const submitBtn = document.getElementById("submit-answer-btn");
-      if (submitBtn.disabled) return;
 
       const pid = getProblemId(q);
       const expectedRaw = String(q.answer ?? q["解答"] ?? "");
@@ -1300,8 +1393,6 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       totalTimeSpent += timeSpent;
       if (isCorrect) correctCount++;
 
-      submitBtn.disabled = true;
-
       const feedbackEl = document.getElementById("feedback");
       feedbackEl.classList.remove("hidden");
 
@@ -1315,9 +1406,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
         feedbackEl.innerHTML = `❌ 不正解... 正解は【${expectedRaw}】です。<br><small style="font-weight:normal;">${explanation}</small>`;
       }
 
-      document.getElementById("next-btn").classList.remove("hidden");
-      document.getElementById("math-enter-btn").textContent = "次へ";
-      document.getElementById("kokugo-enter-btn").textContent = "次へ";
+      setMainActionButtonState(true);
 
       fetch(GAS_WEB_APP_URL, {
         method: "POST",
@@ -1333,13 +1422,16 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       });
     }
 
-    function handleKeypadAction() {
-      const submitBtn = document.getElementById("submit-answer-btn");
-      if (submitBtn && !submitBtn.disabled) {
+    function handleMainActionButton() {
+      if (!isAnsweredCurrent) {
         submitTypedAnswer();
       } else {
         loadNextQuestion();
       }
+    }
+
+    function handleKeypadAction() {
+      handleMainActionButton();
     }
 
     function loadNextQuestion() {
@@ -1351,12 +1443,12 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       if (currentScreen !== "quiz") return;
       if (e.key === "Enter" && !e.isComposing) {
         e.preventDefault();
-        handleKeypadAction();
+        handleMainActionButton();
       }
     });
 
     renderModeButtons();
-    initFlickPad();
+    initPads();
     history.replaceState({ screen: "home" }, "", "");
   </script>
 </body>
