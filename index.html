@@ -1,5 +1,9 @@
 <!-- 
 GASのURL:
+https://script.google.com/macros/s/AKfycbyVRoEIZySsCla4EpEIwAzV_bpw_7npv38zrNWgyYYOhqHTvl2h9JHI8jKRCppAb-ZcDg/exec
+-->
+<!-- 
+GASのURL:
 https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxqupl5qWB-bfweBbDzb72rDcV2crcqQ/exec
 -->
 <!DOCTYPE html>
@@ -28,6 +32,87 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
     h1, h2 { text-align: center; margin-top: 0; color: #2c3e50; }
     p.subtitle { text-align: center; color: #666; font-size: 0.92em; margin-bottom: 20px; }
+
+    /* ログイン画面 */
+    .login-field {
+      margin-bottom: 14px;
+    }
+    .login-label {
+      display: block;
+      font-size: 0.9em;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 6px;
+    }
+    .login-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1.5px solid #cfd8dc;
+      border-radius: 8px;
+      outline: none;
+      background: #ffffff;
+      color: #263238;
+    }
+    .login-input:focus {
+      border-color: #0277bd;
+      box-shadow: 0 0 0 3px rgba(2, 119, 189, 0.14);
+    }
+    .login-submit-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #0277bd;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+    .login-submit-btn:hover:not(:disabled) {
+      background: #01579b;
+    }
+    .login-submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .login-error {
+      color: #c62828;
+      background: #ffebee;
+      border: 1px solid #ffcdd2;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9em;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+    .login-user-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #eef4f8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 0.88em;
+      color: #2c3e50;
+      font-weight: bold;
+    }
+    .logout-mini-btn {
+      background: #ffffff;
+      border: 1px solid #b0bec5;
+      color: #455a64;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .logout-mini-btn:hover {
+      background: #eceff1;
+    }
 
     /* メニューボタン */
     .subject-grid, .mode-grid { display: flex; flex-direction: column; gap: 12px; }
@@ -409,8 +494,44 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
 </head>
 <body>
 
+  <!-- 0. ログイン画面 -->
+  <div id="login-screen" class="card">
+    <h1>🔐 生徒ログイン</h1>
+    <p class="subtitle">生徒IDとパスワードを入力してください</p>
+    <form id="login-form" onsubmit="handleLoginSubmit(event)">
+      <div class="login-field">
+        <label class="login-label" for="login-student-id">生徒ID</label>
+        <input
+          id="login-student-id"
+          class="login-input"
+          type="text"
+          placeholder="例: student_01"
+          autocomplete="username"
+          required
+        >
+      </div>
+      <div class="login-field">
+        <label class="login-label" for="login-password">パスワード</label>
+        <input
+          id="login-password"
+          class="login-input"
+          type="password"
+          placeholder="パスワードを入力"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+      <button type="submit" id="login-submit-btn" class="login-submit-btn">ログイン</button>
+      <div id="login-error" class="login-error hidden"></div>
+    </form>
+  </div>
+
   <!-- 1. ホーム画面 -->
-  <div id="home-screen" class="card">
+  <div id="home-screen" class="card hidden">
+    <div class="login-user-banner">
+      <span id="logged-in-user-label">ログイン中: -</span>
+      <button type="button" class="logout-mini-btn" onclick="logoutUser()">ログアウト</button>
+    </div>
     <h1>📖 小テストトレーニング</h1>
     <p class="subtitle">挑戦する教科を選択してください</p>
     <div class="subject-grid">
@@ -565,8 +686,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
 
   <script>
     // ⚠️ GASのWebアプリURLを設定してください
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxqupl5qWB-bfweBbDzb72rDcV2crcqQ/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyVRoEIZySsCla4EpEIwAzV_bpw_7npv38zrNWgyYYOhqHTvl2h9JHI8jKRCppAb-ZcDg/exec";
     const QUESTION_ID_REGEX = /^(Ja|Ma|En|Sc|SS)_[A-Za-z0-9]+_\d{3}$/;
+    const SESSION_STORAGE_KEY = "quiz_logged_in_user";
 
     const QUIZ_MODES = {
       ja_read: {
@@ -646,7 +768,8 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     let currentQuizList = [];
     let currentIndex = 0;
     let studentId = "student_01";
-    let currentScreen = "home";
+    let currentUserName = "";
+    let currentScreen = "login";
     let quizParentScreen = "home";
     let questionStartTime = 0;
     let isAnsweredCurrent = false;
@@ -722,6 +845,96 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     };
 
     let tapCycleState = { keyId: "", charIndex: 0, lastTime: 0 };
+
+    function updateLoggedInUserBanner() {
+      const el = document.getElementById("logged-in-user-label");
+      if (!el) return;
+      el.textContent = currentUserName
+        ? `ログイン中: ${currentUserName}（${studentId}）`
+        : `ログイン中: ${studentId}`;
+    }
+
+    function setLoginError(message) {
+      const errEl = document.getElementById("login-error");
+      if (!errEl) return;
+      if (!message) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+        return;
+      }
+      errEl.textContent = message;
+      errEl.classList.remove("hidden");
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      setLoginError("");
+
+      const idInput = document.getElementById("login-student-id");
+      const pwInput = document.getElementById("login-password");
+      const submitBtn = document.getElementById("login-submit-btn");
+
+      const inputId = String(idInput.value || "").trim();
+      const inputPw = String(pwInput.value || "");
+
+      if (!inputId || !inputPw) {
+        setLoginError("生徒IDとパスワードを入力してください。");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "確認中...";
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "login",
+            studentId: inputId,
+            password: inputPw
+          })
+        });
+
+        const data = await res.json();
+        if (!data || !data.ok) {
+          setLoginError((data && data.message) || "生徒IDまたはパスワードが一致しません。");
+          return;
+        }
+
+        const loggedUser = data.user || {};
+        studentId = String(loggedUser.studentId || inputId).trim();
+        currentUserName = String(loggedUser.name || "").trim();
+        updateLoggedInUserBanner();
+
+        try {
+          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+            studentId: studentId,
+            name: currentUserName
+          }));
+        } catch (_) {}
+
+        pwInput.value = "";
+        setScreen("home");
+      } catch (err) {
+        console.error("ログイン通信エラー:", err);
+        setLoginError("通信に失敗しました。時間をおいて再度お試しください。");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ログイン";
+      }
+    }
+
+    function logoutUser() {
+      currentUserName = "";
+      try {
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
+      const pwInput = document.getElementById("login-password");
+      if (pwInput) pwInput.value = "";
+      setLoginError("");
+      setScreen("login");
+    }
 
     function isFlickMode() {
       return activeInputMode === "flick";
@@ -902,7 +1115,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
 
     function hideAllScreens() {
-      ["home-screen", "kokugo-menu-screen", "math-menu-screen", "loading-screen", "quiz-screen", "result-screen"]
+      ["login-screen", "home-screen", "kokugo-menu-screen", "math-menu-screen", "loading-screen", "quiz-screen", "result-screen"]
         .forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById("keypad-dock").classList.add("hidden");
     }
@@ -911,7 +1124,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       hideAllScreens();
       currentScreen = screenName;
 
-      if (screenName === "home") {
+      if (screenName === "login") {
+        document.getElementById("login-screen").classList.remove("hidden");
+      } else if (screenName === "home") {
         document.getElementById("home-screen").classList.remove("hidden");
       } else if (screenName === "kokugo-menu") {
         document.getElementById("kokugo-menu-screen").classList.remove("hidden");
@@ -936,6 +1151,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
 
     function goBack() {
+      if (currentScreen === "login") {
+        return;
+      }
       if (currentScreen === "result" || currentScreen === "quiz") {
         setScreen(quizParentScreen);
       } else if (currentScreen === "math-menu" || currentScreen === "kokugo-menu") {
@@ -971,7 +1189,7 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }, { passive: true });
 
     document.addEventListener("touchend", (e) => {
-      if (e.changedTouches.length !== 1 || currentScreen === "home" || !isEdgeSwipeCandidate) {
+      if (e.changedTouches.length !== 1 || currentScreen === "home" || currentScreen === "login" || !isEdgeSwipeCandidate) {
         isEdgeSwipeCandidate = false;
         return;
       }
@@ -1467,7 +1685,23 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
 
     renderModeButtons();
     initPads();
-    history.replaceState({ screen: "home" }, "", "");
+
+    let initialScreen = "login";
+    try {
+      const savedUserRaw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (savedUserRaw) {
+        const savedUser = JSON.parse(savedUserRaw);
+        if (savedUser && savedUser.studentId) {
+          studentId = String(savedUser.studentId).trim();
+          currentUserName = String(savedUser.name || "").trim();
+          updateLoggedInUserBanner();
+          initialScreen = "home";
+        }
+      }
+    } catch (_) {}
+
+    history.replaceState({ screen: initialScreen }, "", "");
+    setScreen(initialScreen, false);
   </script>
 </body>
 </html>
