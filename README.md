@@ -33,6 +33,7 @@ Google スプレッドシートと Google Apps Script（GAS）を連携させ、
 ## ファイル構成
 
 * `learning_application_v001.html`：HTML・CSS・JavaScript をまとめたアプリケーション本体ファイル。
+* `learning_application_v002.html`：v001を改善して、ログイン機能を追加した本体ファイル。なおIDとパスワードはスプレッドシートに記載するガバ管理体制。
 
 ## 使い方
 
