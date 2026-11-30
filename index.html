@@ -11,7 +11,15 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
   <title>小テスト＆学習管理システム</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: "Helvetica Neue", Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f7f9fb; color: #333; }
+    body {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f7f9fb;
+      color: #333;
+      touch-action: pan-y; /* 縦スクロールを優先しつつ横スワイプを検知しやすくする */
+    }
     .card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
     h1, h2 { text-align: center; margin-top: 0; color: #2c3e50; }
     p.subtitle { text-align: center; color: #666; font-size: 0.95em; margin-bottom: 24px; }
@@ -56,6 +64,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     .next-btn:hover { background: #263238; }
 
     .proof-box { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-top: 12px; line-height: 1.6; }
+    .swipe-hint { text-align: center; font-size: 0.8em; color: #888; margin-top: 12px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -78,7 +87,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
   <!-- 2. 数学メニュー画面 -->
   <div id="math-menu-screen" class="card hidden">
     <div class="header-bar">
-      <button class="back-btn" onclick="showHomeScreen()">← 教科選択に戻る</button>
+      <button class="back-btn" onclick="goBack()">← 教科選択に戻る</button>
       <span class="unit-badge">数学</span>
     </div>
 
@@ -90,6 +99,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       <button class="mode-btn" onclick="startMathMode('proof')">証明問題</button>
       <button class="mode-btn" onclick="startMathMode('toi')">問</button>
     </div>
+    <p class="swipe-hint">👉 右にスワイプして教科選択に戻れます</p>
   </div>
 
   <!-- 3. ローディング画面 -->
@@ -100,7 +110,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
   <!-- 4. クイズ出題画面（単問トレーニング用） -->
   <div id="quiz-screen" class="card hidden">
     <div class="header-bar">
-      <button class="back-btn" onclick="showMathMenuScreen()">← 数学メニューに戻る</button>
+      <button id="quiz-back-btn" class="back-btn" onclick="goBack()">← 戻る</button>
       <span id="unit-badge" class="unit-badge"></span>
     </div>
 
@@ -109,12 +119,13 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
     <div id="feedback" class="feedback hidden"></div>
     <button id="next-btn" class="next-btn hidden" onclick="loadNextQuestion()">次の問題へ</button>
+    <p class="swipe-hint">👉 右にスワイプして前の画面に戻れます</p>
   </div>
 
   <!-- 5. 証明問題・問 演習画面 -->
   <div id="math-extra-screen" class="card hidden">
     <div class="header-bar">
-      <button class="back-btn" onclick="showMathMenuScreen()">← 数学メニューに戻る</button>
+      <button class="back-btn" onclick="goBack()">← 数学メニューに戻る</button>
       <span id="extra-mode-badge" class="unit-badge"></span>
     </div>
 
@@ -123,7 +134,8 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
     <div id="extra-content" class="proof-box"></div>
 
-    <button class="next-btn" onclick="showMathMenuScreen()">メニューへ戻る</button>
+    <button class="next-btn" onclick="goBack()">メニューへ戻る</button>
+    <p class="swipe-hint">👉 右にスワイプして数学メニューに戻れます</p>
   </div>
 
   <script>
@@ -134,6 +146,8 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     let currentQuizList = []; // 選択した教科・モードで絞り込んだデータ
     let currentIndex = 0;
     let studentId = "student_01";
+    let currentScreen = "home";
+    let quizParentScreen = "home"; // クイズ画面の戻り先（「home」または「math-menu」）
 
     function hideAllScreens() {
       document.getElementById("home-screen").classList.add("hidden");
@@ -143,8 +157,78 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       document.getElementById("math-extra-screen").classList.add("hidden");
     }
 
+    function setScreen(screenName, pushHistory = true) {
+      hideAllScreens();
+      currentScreen = screenName;
+
+      if (screenName === "home") {
+        document.getElementById("home-screen").classList.remove("hidden");
+      } else if (screenName === "math-menu") {
+        document.getElementById("math-menu-screen").classList.remove("hidden");
+      } else if (screenName === "loading") {
+        document.getElementById("loading-screen").classList.remove("hidden");
+      } else if (screenName === "quiz") {
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        const backBtn = document.getElementById("quiz-back-btn");
+        backBtn.innerText = quizParentScreen === "math-menu" ? "← 数学メニューに戻る" : "← 教科選択に戻る";
+      } else if (screenName === "math-extra") {
+        document.getElementById("math-extra-screen").classList.remove("hidden");
+      }
+
+      if (pushHistory) {
+        history.pushState({ screen: screenName }, "", "");
+      }
+    }
+
+    // 現在の画面から1つ前の画面へ戻る
+    function goBack() {
+      if (currentScreen === "math-menu" || currentScreen === "math-extra") {
+        setScreen("home");
+      } else if (currentScreen === "quiz") {
+        setScreen(quizParentScreen);
+      } else {
+        setScreen("home");
+      }
+    }
+
+    // ブラウザの「戻る」ボタン・ジェスチャーに対応
+    window.addEventListener("popstate", (event) => {
+      if (event.state && event.state.screen) {
+        setScreen(event.state.screen, false);
+      } else {
+        goBack();
+      }
+    });
+
+    // 右スワイプで戻る処理
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      if (currentScreen === "home") return; // ホーム画面では戻らない
+
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+
+      const deltaX = touchEndX - touchStartX;
+      const deltaY = touchEndY - touchStartY;
+
+      // 右方向に80px以上移動し、かつ縦方向の移動より横移動が大きい場合のみ「戻る」
+      if (deltaX > 80 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+        goBack();
+      }
+    }, { passive: true });
+
     // 初回起動時：スプレッドシートから全問題をロードしておく
     async function initApp() {
+      history.replaceState({ screen: "home" }, "", "");
       try {
         const response = await fetch(GAS_WEB_APP_URL);
         allQuizzes = await response.json();
@@ -160,8 +244,8 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
         return;
       }
 
-      hideAllScreens();
-      document.getElementById("loading-screen").classList.remove("hidden");
+      quizParentScreen = "home";
+      setScreen("loading");
 
       if (allQuizzes.length === 0) {
         await initApp();
@@ -170,10 +254,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       currentQuizList = allQuizzes.filter(q => q.unit === subjectName);
       currentIndex = 0;
 
-      hideAllScreens();
-      document.getElementById("quiz-screen").classList.remove("hidden");
-      document.querySelector("#quiz-screen .back-btn").innerText = "← 教科選択に戻る";
-      document.querySelector("#quiz-screen .back-btn").onclick = showHomeScreen;
+      setScreen("quiz");
 
       if (currentQuizList.length === 0) {
         document.getElementById("question-text").innerText = `「${subjectName}」の登録問題がまだありません。`;
@@ -187,28 +268,23 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
     // 数学メニュー画面を表示
     function showMathMenuScreen() {
-      hideAllScreens();
-      document.getElementById("math-menu-screen").classList.remove("hidden");
+      setScreen("math-menu");
     }
 
     // 数学の各モード開始
     async function startMathMode(mode) {
       if (mode === "single") {
-        hideAllScreens();
-        document.getElementById("loading-screen").classList.remove("hidden");
+        quizParentScreen = "math-menu";
+        setScreen("loading");
 
         if (allQuizzes.length === 0) {
           await initApp();
         }
 
-        // 「単元」が「数学」または「数学_単問」のものを抽出（既存の「数学」データにも対応）
         currentQuizList = allQuizzes.filter(q => q.unit === "数学" || q.unit === "数学_単問");
         currentIndex = 0;
 
-        hideAllScreens();
-        document.getElementById("quiz-screen").classList.remove("hidden");
-        document.querySelector("#quiz-screen .back-btn").innerText = "← 数学メニューに戻る";
-        document.querySelector("#quiz-screen .back-btn").onclick = showMathMenuScreen;
+        setScreen("quiz");
 
         if (currentQuizList.length === 0) {
           document.getElementById("question-text").innerText = "「数学」の単問トレーニング問題がまだありません。";
@@ -221,8 +297,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
         return;
       }
 
-      hideAllScreens();
-      document.getElementById("math-extra-screen").classList.remove("hidden");
+      setScreen("math-extra");
 
       if (mode === "proof") {
         document.getElementById("extra-mode-badge").innerText = "数学 / 証明問題";
@@ -306,12 +381,6 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     function loadNextQuestion() {
       currentIndex++;
       showQuestion(currentIndex);
-    }
-
-    // ホーム画面へ戻る
-    function showHomeScreen() {
-      hideAllScreens();
-      document.getElementById("home-screen").classList.remove("hidden");
     }
 
     initApp();
