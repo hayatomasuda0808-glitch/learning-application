@@ -749,11 +749,12 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
     }
 
     window.addEventListener("popstate", (event) => {
-      if (event.state && event.state.screen) {
-        setScreen(event.state.screen, false);
-      } else {
+      const targetScreen = event.state && event.state.screen;
+      if (!targetScreen || targetScreen === "loading") {
         goBack();
+        return;
       }
+      setScreen(targetScreen, false);
     });
 
     // 左端（X座標 30px 以内）から右へスワイプした場合のみ前画面へ戻る
@@ -1079,8 +1080,9 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       totalTimeSpent = 0;
       currentIndex = 0;
 
+      // startQuizByModeId 内: ローディングは履歴に積まない
       applyKeypadMode(mode.keypad);
-      setScreen("loading");
+      setScreen("loading", false);
 
       try {
         const rows = await fetchSheetQuestions(mode.sheet);
