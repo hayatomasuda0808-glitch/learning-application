@@ -689,15 +689,6 @@ https://script.google.com/macros/s/AKfycbxDAAYgLjW6mp03j9vZD01FqYaLJ59xukzOYUpxq
       isEdgeSwipeCandidate = false;
     }, { passive: true });
 
-    document.addEventListener("touchend", (e) => {
-      if (e.changedTouches.length !== 1 || currentScreen === "home") return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (dx > 80 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        goBack();
-      }
-    }, { passive: true });
-
     function normalizeStr(str) {
       return String(str ?? "")
         .trim()
