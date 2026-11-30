@@ -24,7 +24,6 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     h1, h2 { text-align: center; margin-top: 0; color: #2c3e50; }
     p.subtitle { text-align: center; color: #666; font-size: 0.95em; margin-bottom: 24px; }
 
-    /* ボタンデザイン */
     .subject-grid, .mode-grid { display: flex; flex-direction: column; gap: 14px; }
     .subject-btn {
       display: block; width: 100%; padding: 16px; font-size: 18px; font-weight: bold;
@@ -48,61 +47,35 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     .mode-btn-highlight { background-color: #00838f; color: #ffffff; border-color: #006064; }
     .mode-btn-highlight:hover { background-color: #006064; }
 
-    /* 演習・結果画面 */
     .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .back-btn { background: #eceff1; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: #455a64; font-size: 0.9em; }
     .back-btn:hover { background: #cfd8dc; }
     .unit-badge { font-weight: bold; padding: 4px 10px; border-radius: 20px; font-size: 0.85em; background: #e0e0e0; color: #424242; }
 
-    /* 解答入力欄と記号ボタン */
     .answer-box { margin-top: 16px; }
     .answer-input {
-      width: 100%;
-      padding: 14px 16px;
-      font-size: 18px;
-      border: 2px solid #cfd8dc;
-      border-radius: 8px;
-      outline: none;
-      background: #fafafa;
-      transition: border-color 0.2s, background 0.2s;
+      width: 100%; padding: 14px 16px; font-size: 18px;
+      border: 2px solid #cfd8dc; border-radius: 8px; outline: none;
+      background: #fafafa; transition: border-color 0.2s, background 0.2s;
     }
-    .answer-input:focus {
-      border-color: #4fb3bf;
-      background: #ffffff;
-    }
+    .answer-input:focus { border-color: #4fb3bf; background: #ffffff; }
 
     .symbol-toolbar {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px;
     }
     .symbol-btn {
-      padding: 10px 4px;
-      font-size: 16px;
-      font-weight: bold;
-      background: #eef3f7;
-      color: #2c3e50;
-      border: 1px solid #d0dce5;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
+      padding: 10px 4px; font-size: 16px; font-weight: bold;
+      background: #eef3f7; color: #2c3e50; border: 1px solid #d0dce5;
+      border-radius: 8px; cursor: pointer; transition: background 0.15s, transform 0.1s;
     }
     .symbol-btn:hover:not(:disabled) { background: #dce7f0; }
     .symbol-btn:active:not(:disabled) { transform: scale(0.96); }
     .symbol-btn-bs { background: #fdecea; color: #b71c1c; border-color: #f5c6cb; }
 
     .submit-btn {
-      width: 100%;
-      margin-top: 14px;
-      padding: 13px;
-      background: #0277bd;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
+      width: 100%; margin-top: 14px; padding: 13px;
+      background: #0277bd; color: white; border: none;
+      border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
     }
     .submit-btn:hover:not(:disabled) { background: #01579b; }
     .submit-btn:disabled { background: #b0bec5; cursor: not-allowed; }
@@ -116,8 +89,6 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
     .score-summary { background: #f0f4f8; border: 2px solid #90caf9; border-radius: 10px; padding: 20px; text-align: center; margin-top: 15px; }
     .score-number { font-size: 2.2em; font-weight: bold; color: #0277bd; margin: 10px 0; }
-
-    .proof-box { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-top: 12px; line-height: 1.6; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -129,11 +100,11 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     <p class="subtitle">挑戦する教科を選択してください</p>
 
     <div class="subject-grid">
-      <button class="subject-btn btn-kokugo" onclick="selectSubject('国語')">🌸 国語</button>
-      <button class="subject-btn btn-suugaku" onclick="selectSubject('数学')">📐 数学</button>
-      <button class="subject-btn btn-eigo" onclick="selectSubject('英語')">🔤 英語</button>
-      <button class="subject-btn btn-rika" onclick="selectSubject('理科')">🧪 理科</button>
-      <button class="subject-btn btn-shakai" onclick="selectSubject('社会')">🗾 社会</button>
+      <button class="subject-btn btn-kokugo" onclick="selectSubject('Ja')">🌸 国語 (Ja)</button>
+      <button class="subject-btn btn-suugaku" onclick="selectSubject('Ma')">📐 数学 (Ma)</button>
+      <button class="subject-btn btn-eigo" onclick="selectSubject('En')">🔤 英語 (En)</button>
+      <button class="subject-btn btn-rika" onclick="selectSubject('Sc')">🧪 理科 (Sc)</button>
+      <button class="subject-btn btn-shakai" onclick="selectSubject('SS')">🗾 社会 (SS)</button>
     </div>
   </div>
 
@@ -141,17 +112,15 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
   <div id="math-menu-screen" class="card hidden">
     <div class="header-bar">
       <button class="back-btn" onclick="goBack()">← 教科選択に戻る</button>
-      <span class="unit-badge">数学</span>
+      <span class="unit-badge">数学 (Ma)</span>
     </div>
 
     <h2>📐 数学メニュー</h2>
     <p class="subtitle">学習モードを選択してください</p>
 
     <div class="mode-grid">
-      <button class="mode-btn mode-btn-highlight" onclick="startMathMode('toritsu_daitoi')">🔥 都立高校入試 大問1 特訓 (全9問)</button>
-      <button class="mode-btn" onclick="startMathMode('single')">単問トレーニング</button>
-      <button class="mode-btn" onclick="startMathMode('proof')">証明問題</button>
-      <button class="mode-btn" onclick="startMathMode('toi')">問</button>
+      <button class="mode-btn mode-btn-highlight" onclick="startCalcSet('Ma_CALC_', 15)">🔢 計算反復トレーニング (15問セット)</button>
+      <button class="mode-btn" onclick="startCalcSet('Ma_TORITSU_', 15)">📘 都立問題セット (Ma_TORITSU)</button>
     </div>
   </div>
 
@@ -160,7 +129,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     <p>データを読み込んでいます...</p>
   </div>
 
-  <!-- 4. クイズ出題画面（入力形式＋記号ボタン） -->
+  <!-- 4. クイズ出題画面 -->
   <div id="quiz-screen" class="card hidden">
     <div class="header-bar">
       <button id="quiz-back-btn" class="back-btn" onclick="goBack()">← 戻る</button>
@@ -200,37 +169,23 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     <button id="next-btn" class="next-btn hidden" onclick="loadNextQuestion()">次の問題へ</button>
   </div>
 
-  <!-- 5. 成績結果画面（都立大問1特訓用） -->
+  <!-- 5. セット完了画面 -->
   <div id="result-screen" class="card hidden">
-    <h2>🎉 都立大問1 特訓結果</h2>
+    <h2>🎉 セット完了</h2>
     <div class="score-summary">
-      <div>あなたの得点（46点満点中）</div>
-      <div id="score-text" class="score-number">0 点</div>
+      <div id="result-label">正解数</div>
+      <div id="score-text" class="score-number">0 / 0 問</div>
       <div id="time-summary" style="color: #555; font-size: 0.9em;"></div>
     </div>
-    <button class="next-btn" onclick="goBack()">数学メニューへ戻る</button>
-  </div>
-
-  <!-- 6. 証明問題・問 演習画面 -->
-  <div id="math-extra-screen" class="card hidden">
-    <div class="header-bar">
-      <button class="back-btn" onclick="goBack()">← 数学メニューに戻る</button>
-      <span id="extra-mode-badge" class="unit-badge"></span>
-    </div>
-
-    <h3 id="extra-title" style="margin-top: 10px;"></h3>
-    <p id="extra-description" style="color: #555; line-height: 1.6;"></p>
-
-    <div id="extra-content" class="proof-box"></div>
-
-    <button class="next-btn" onclick="goBack()">メニューへ戻る</button>
+    <button type="button" class="submit-btn" onclick="retryCurrentSet()">もう一度このセットを解く</button>
+    <button type="button" class="next-btn" onclick="goBack()">メニューへ戻る</button>
   </div>
 
   <script>
     // ⚠️ GASのWebアプリURLを設定してください
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5dEs_PGih-QsfYdSsfjjgWu7mQ_nerQ/exec";
+    const TARGET_SHEET_NAME = "数学_都立問";
 
-    let allQuizzes = [];
     let currentQuizList = [];
     let currentIndex = 0;
     let studentId = "student_01";
@@ -238,10 +193,17 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     let quizParentScreen = "home";
     let questionStartTime = 0;
 
-    // 大問1採点用
-    let totalScore = 0;
+    let activePrefix = "Ma_CALC_";
+    let activeSetSize = 15;
+    let correctCount = 0;
     let totalTimeSpent = 0;
-    let isToritsuMode = false;
+
+    // 問題IDの形式チェック: 科目(Ja|Ma|En|Sc|SS)_種類_3桁番号 (例: Ma_TORITSU_001)
+    const QUESTION_ID_REGEX = /^(Ja|Ma|En|Sc|SS)_[A-Za-z0-9]+_\d{3}$/;
+
+    function getProblemId(item) {
+      return String(item.id ?? item["問題ID"] ?? "").trim();
+    }
 
     function hideAllScreens() {
       document.getElementById("home-screen").classList.add("hidden");
@@ -249,7 +211,6 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       document.getElementById("loading-screen").classList.add("hidden");
       document.getElementById("quiz-screen").classList.add("hidden");
       document.getElementById("result-screen").classList.add("hidden");
-      document.getElementById("math-extra-screen").classList.add("hidden");
     }
 
     function setScreen(screenName, pushHistory = true) {
@@ -265,11 +226,9 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       } else if (screenName === "quiz") {
         document.getElementById("quiz-screen").classList.remove("hidden");
         const backBtn = document.getElementById("quiz-back-btn");
-        backBtn.innerText = quizParentScreen === "math-menu" ? "← 数学メニューに戻る" : "← 教科選択に戻る";
+        backBtn.innerText = quizParentScreen === "math-menu" ? "← 数学メニューに戻る" : "← ホームに戻る";
       } else if (screenName === "result") {
         document.getElementById("result-screen").classList.remove("hidden");
-      } else if (screenName === "math-extra") {
-        document.getElementById("math-extra-screen").classList.remove("hidden");
       }
 
       if (pushHistory) {
@@ -278,8 +237,8 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     }
 
     function goBack() {
-      if (currentScreen === "math-menu" || currentScreen === "math-extra" || currentScreen === "result") {
-        setScreen("home");
+      if (currentScreen === "math-menu" || currentScreen === "result") {
+        setScreen(quizParentScreen === "math-menu" && currentScreen === "result" ? "math-menu" : "home");
       } else if (currentScreen === "quiz") {
         setScreen(quizParentScreen);
       } else {
@@ -310,7 +269,6 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
 
       const touchEndX = e.changedTouches[0].clientX;
       const touchEndY = e.changedTouches[0].clientY;
-
       const deltaX = touchEndX - touchStartX;
       const deltaY = touchEndY - touchStartY;
 
@@ -319,23 +277,18 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       }
     }, { passive: true });
 
-    // 入力欄に記号を挿入する処理
     function insertSymbol(symbol) {
       const input = document.getElementById("answer-input");
       if (!input || input.disabled) return;
 
       const start = input.selectionStart ?? input.value.length;
       const end = input.selectionEnd ?? input.value.length;
-      const before = input.value.slice(0, start);
-      const after = input.value.slice(end);
-
-      input.value = before + symbol + after;
+      input.value = input.value.slice(0, start) + symbol + input.value.slice(end);
       const newPos = start + symbol.length;
       input.focus();
       input.setSelectionRange(newPos, newPos);
     }
 
-    // 1文字削除（BS）
     function deleteLastChar() {
       const input = document.getElementById("answer-input");
       if (!input || input.disabled) return;
@@ -354,7 +307,6 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       }
     }
 
-    // 解答文字列の正規化（全角英数・記号の調整と余分な空白除去）
     function normalizeAnswer(str) {
       return String(str ?? "")
         .trim()
@@ -399,39 +351,53 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       });
     }
 
-    async function initApp() {
-      history.replaceState({ screen: "home" }, "", "");
-      try {
-        const response = await fetch(GAS_WEB_APP_URL);
-        allQuizzes = await response.json();
-      } catch (err) {
-        console.error("データの事前読み込みに失敗しました:", err);
-      }
+    async function fetchSheetQuestions(sheetName) {
+      const url = `${GAS_WEB_APP_URL}?sheet=${encodeURIComponent(sheetName)}`;
+      const res = await fetch(url);
+      const json = await res.json();
+      return Array.isArray(json) ? json : [];
     }
 
-    async function selectSubject(subjectName) {
-      if (subjectName === "数学") {
-        showMathMenuScreen();
+    async function selectSubject(subjectCode) {
+      if (subjectCode === "Ma") {
+        quizParentScreen = "math-menu";
+        setScreen("math-menu");
         return;
       }
 
-      isToritsuMode = false;
       quizParentScreen = "home";
+      await startCalcSet(`${subjectCode}_`, 15);
+    }
+
+    async function startCalcSet(prefix, setSize = 15) {
+      activePrefix = prefix;
+      activeSetSize = setSize;
+      correctCount = 0;
+      totalTimeSpent = 0;
+      currentIndex = 0;
+
       setScreen("loading");
 
-      if (allQuizzes.length === 0) {
-        await initApp();
+      try {
+        const rows = await fetchSheetQuestions(TARGET_SHEET_NAME);
+        currentQuizList = rows
+          .filter(item => {
+            const pid = getProblemId(item);
+            return QUESTION_ID_REGEX.test(pid) && pid.startsWith(prefix);
+          })
+          .slice(0, setSize);
+      } catch (err) {
+        console.error("問題データの読み込みに失敗しました:", err);
+        currentQuizList = [];
       }
-
-      currentQuizList = allQuizzes.filter(q => q.unit === subjectName);
-      currentIndex = 0;
 
       setScreen("quiz");
 
       if (currentQuizList.length === 0) {
-        document.getElementById("question-text").innerText = `「${subjectName}」の登録問題がまだありません。`;
+        document.getElementById("question-text").innerText =
+          `「${TARGET_SHEET_NAME}」に「${prefix}001」形式の問題が見つかりません。`;
         document.getElementById("input-area").classList.add("hidden");
-        document.getElementById("unit-badge").innerText = subjectName;
+        document.getElementById("unit-badge").innerText = prefix;
         return;
       }
 
@@ -439,105 +405,24 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       showQuestion(currentIndex);
     }
 
-    function showMathMenuScreen() {
-      setScreen("math-menu");
-    }
-
-    async function startMathMode(mode) {
-      if (mode === "toritsu_daitoi") {
-        isToritsuMode = true;
-        totalScore = 0;
-        totalTimeSpent = 0;
-        quizParentScreen = "math-menu";
-        setScreen("loading");
-
-        if (allQuizzes.length === 0) {
-          await initApp();
-        }
-
-        currentQuizList = allQuizzes.filter(q => q.unit === "数学" || q.unit === "都立大問1").slice(0, 9);
-        currentIndex = 0;
-
-        setScreen("quiz");
-
-        if (currentQuizList.length === 0) {
-          document.getElementById("question-text").innerText = "都立大問1のデータが登録されていません。";
-          document.getElementById("input-area").classList.add("hidden");
-          document.getElementById("unit-badge").innerText = "都立大問1";
-          return;
-        }
-
-        document.getElementById("input-area").classList.remove("hidden");
-        showQuestion(currentIndex);
-        return;
-      }
-
-      if (mode === "single") {
-        isToritsuMode = false;
-        quizParentScreen = "math-menu";
-        setScreen("loading");
-
-        if (allQuizzes.length === 0) {
-          await initApp();
-        }
-
-        currentQuizList = allQuizzes.filter(q => q.unit === "数学" || q.unit === "数学_単問");
-        currentIndex = 0;
-
-        setScreen("quiz");
-
-        if (currentQuizList.length === 0) {
-          document.getElementById("question-text").innerText = "「数学」の単問トレーニング問題がまだありません。";
-          document.getElementById("input-area").classList.add("hidden");
-          document.getElementById("unit-badge").innerText = "数学 / 単問トレーニング";
-          return;
-        }
-
-        document.getElementById("input-area").classList.remove("hidden");
-        showQuestion(currentIndex);
-        return;
-      }
-
-      setScreen("math-extra");
-
-      if (mode === "proof") {
-        document.getElementById("extra-mode-badge").innerText = "数学 / 証明問題";
-        document.getElementById("extra-title").innerText = "証明問題";
-        document.getElementById("extra-description").innerText = "根拠となる性質や定義を順に整理して証明を組み立てるモードです。";
-        document.getElementById("extra-content").innerHTML =
-          "<strong>【練習例】</strong><br>" +
-          "連続する2つの偶数の和は偶数になることを説明しなさい。<br><br>" +
-          "<small style='color:#666;'>※今後、プルダウン穴埋め形式を追加できます。</small>";
-      } else if (mode === "toi") {
-        document.getElementById("extra-mode-badge").innerText = "数学 / 問";
-        document.getElementById("extra-title").innerText = "問";
-        document.getElementById("extra-description").innerText = "教科書やプリントの「問」レベルの演習問題に取り組むモードです。";
-        document.getElementById("extra-content").innerHTML =
-          "<strong>【練習例】</strong><br>" +
-          "一次関数 y = 2x + 3 において、x の増加量が 4 のときの y の増加量を求めなさい。";
-      }
+    function retryCurrentSet() {
+      startCalcSet(activePrefix, activeSetSize);
     }
 
     function showQuestion(index) {
       if (index >= currentQuizList.length) {
-        if (isToritsuMode) {
-          document.getElementById("score-text").innerText = `${totalScore} / 46 点`;
-          document.getElementById("time-summary").innerText = `合計所要時間: ${totalTimeSpent.toFixed(1)} 秒`;
-          setScreen("result");
-          return;
-        }
-
-        document.getElementById("input-area").classList.add("hidden");
-        document.getElementById("question-text").innerText = "🎉 このモードの問題はすべて終了です！";
-        document.getElementById("feedback").classList.add("hidden");
-        document.getElementById("next-btn").classList.add("hidden");
+        document.getElementById("score-text").innerText = `${correctCount} / ${currentQuizList.length} 問`;
+        document.getElementById("time-summary").innerText = `合計所要時間: ${totalTimeSpent.toFixed(1)} 秒`;
+        setScreen("result");
         return;
       }
 
       const q = currentQuizList[index];
-      const modeLabel = isToritsuMode ? `都立大問1 (問${index + 1}/9)` : `${q.unit} (問${index + 1}/${currentQuizList.length})`;
-      document.getElementById("unit-badge").innerText = modeLabel;
-      document.getElementById("question-text").innerText = q.question;
+      const pid = getProblemId(q);
+      const questionText = q.question ?? q["問題文"] ?? "";
+
+      document.getElementById("unit-badge").innerText = `${pid} (${index + 1}/${currentQuizList.length}問)`;
+      document.getElementById("question-text").innerText = questionText;
 
       const inputEl = document.getElementById("answer-input");
       inputEl.value = "";
@@ -555,25 +440,22 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       const q = currentQuizList[currentIndex];
       if (!q) return;
 
+      const pid = getProblemId(q);
+      const expectedRaw = String(q.answer ?? q["解答"] ?? "");
+      const explanation = q.explanation ?? q["解説"] ?? "";
+
       const inputEl = document.getElementById("answer-input");
       const rawUserAnswer = inputEl.value;
       const normUser = normalizeAnswer(rawUserAnswer);
-
-      // スプレッドシートの「正解番号」列に模範解答文字列が入っている前提で比較
-      const expectedRaw = String(q.answer ?? "");
       const normExpected = normalizeAnswer(expectedRaw);
 
       const isCorrect = normUser.length > 0 && normUser === normExpected;
-
       const timeSpent = questionStartTime > 0
         ? parseFloat(((Date.now() - questionStartTime) / 1000).toFixed(1))
         : 0;
 
-      if (isToritsuMode) {
-        totalTimeSpent += timeSpent;
-        const questionPoints = (currentIndex === 8) ? 6 : 5;
-        if (isCorrect) totalScore += questionPoints;
-      }
+      totalTimeSpent += timeSpent;
+      if (isCorrect) correctCount++;
 
       inputEl.disabled = true;
       document.getElementById("submit-answer-btn").disabled = true;
@@ -586,22 +468,21 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
         triggerCorrectVibrate();
         playCorrectSound();
         feedbackEl.className = "feedback correct";
-        feedbackEl.innerHTML = `⭕ 正解！<br><small style="font-weight:normal;">${q.explanation || ""}</small>`;
+        feedbackEl.innerHTML = `⭕ 正解！<br><small style="font-weight:normal;">${explanation}</small>`;
       } else {
         feedbackEl.className = "feedback incorrect";
-        feedbackEl.innerHTML = `❌ 不正解... 正解は【${expectedRaw}】です。<br><small style="font-weight:normal;">${q.explanation || ""}</small>`;
+        feedbackEl.innerHTML = `❌ 不正解... 正解は【${expectedRaw}】です。<br><small style="font-weight:normal;">${explanation}</small>`;
       }
 
       document.getElementById("next-btn").classList.remove("hidden");
 
-      // ログ送信 (POST)
       fetch(GAS_WEB_APP_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           studentId: studentId,
-          quizId: q.id,
+          quizId: pid,
           userAnswer: rawUserAnswer,
           isCorrect: isCorrect,
           timeSpent: timeSpent
@@ -609,7 +490,6 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       });
     }
 
-    // Enterキーでも解答できるようにする
     document.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && currentScreen === "quiz") {
         const submitBtn = document.getElementById("submit-answer-btn");
@@ -625,7 +505,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       showQuestion(currentIndex);
     }
 
-    initApp();
+    history.replaceState({ screen: "home" }, "", "");
   </script>
 </body>
 </html>
