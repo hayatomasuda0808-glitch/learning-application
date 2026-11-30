@@ -1,8 +1,7 @@
 <!-- 
 GASのURL:
-https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5dEs_PGih-QsfYdSsfjjgWu7mQ_nerQ/exec
+https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZLZqj0KTBMX6bhF3ZKEYTfLIuYdVzg/exec
 -->
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -13,25 +12,31 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     * { box-sizing: border-box; }
     body {
       font-family: "Helvetica Neue", Arial, sans-serif;
-      max-width: 600px;
+      max-width: 640px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 16px 16px 250px;
       background-color: #f7f9fb;
       color: #333;
       touch-action: pan-y;
     }
-    .card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
-    h1, h2 { text-align: center; margin-top: 0; color: #2c3e50; }
-    p.subtitle { text-align: center; color: #666; font-size: 0.95em; margin-bottom: 24px; }
-
-    .subject-grid, .mode-grid { display: flex; flex-direction: column; gap: 14px; }
-    .subject-btn {
-      display: block; width: 100%; padding: 16px; font-size: 18px; font-weight: bold;
-      border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;
-      color: #ffffff; text-align: center; text-decoration: none; box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    .card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
     }
-    .subject-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    h1, h2 { text-align: center; margin-top: 0; color: #2c3e50; }
+    p.subtitle { text-align: center; color: #666; font-size: 0.92em; margin-bottom: 20px; }
 
+    /* メニューボタン */
+    .subject-grid, .mode-grid { display: flex; flex-direction: column; gap: 12px; }
+    .subject-btn {
+      display: block; width: 100%; padding: 15px; font-size: 17px; font-weight: bold;
+      border: none; border-radius: 10px; cursor: pointer; transition: all 0.18s ease;
+      color: #ffffff; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+    .subject-btn:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn-kokugo  { background-color: #e57373; }
     .btn-suugaku { background-color: #4fb3bf; }
     .btn-eigo    { background-color: #9575cd; }
@@ -39,56 +44,172 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     .btn-shakai  { background-color: #f0b27a; }
 
     .mode-btn {
-      display: block; width: 100%; padding: 15px 18px; font-size: 17px; font-weight: bold;
-      border: 1.5px solid #b2ebf2; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;
+      display: block; width: 100%; padding: 14px 16px; font-size: 16px; font-weight: bold;
+      border: 1.5px solid #b2ebf2; border-radius: 10px; cursor: pointer; transition: all 0.18s ease;
       background-color: #e0f7fa; color: #006064; text-align: left;
     }
-    .mode-btn:hover { background-color: #b2ebf2; transform: translateY(-1px); }
+    .mode-btn:hover { background-color: #b2ebf2; }
     .mode-btn-highlight { background-color: #00838f; color: #ffffff; border-color: #006064; }
     .mode-btn-highlight:hover { background-color: #006064; }
 
-    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; gap: 8px; flex-wrap: wrap; }
-    .back-btn { background: #eceff1; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: #455a64; font-size: 0.9em; }
+    /* ヘッダー・バッジ */
+    .header-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; gap: 8px; flex-wrap: wrap;
+    }
+    .back-btn {
+      background: #eceff1; border: none; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; color: #455a64; font-size: 0.88em; font-weight: bold;
+    }
     .back-btn:hover { background: #cfd8dc; }
-    .unit-badge { font-weight: bold; padding: 4px 10px; border-radius: 20px; font-size: 0.85em; background: #e0e0e0; color: #424242; }
+    .unit-badge {
+      font-weight: bold; padding: 4px 10px; border-radius: 20px;
+      font-size: 0.82em; background: #e0e0e0; color: #424242;
+    }
 
-    .answer-box { margin-top: 16px; }
-    .answer-input {
-      width: 100%; padding: 14px 16px; font-size: 18px;
-      border: 2px solid #cfd8dc; border-radius: 8px; outline: none;
-      background: #fafafa; transition: border-color 0.2s, background 0.2s;
+    /* テンプレート入力欄 */
+    .template-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0 12px;
+      padding: 16px 12px;
+      background: #f4f8fb;
+      border: 1.5px dashed #b0bec5;
+      border-radius: 10px;
+      font-size: 19px;
+      font-weight: bold;
+      color: #1f2d3d;
     }
-    .answer-input:focus { border-color: #4fb3bf; background: #ffffff; }
-
-    .symbol-toolbar {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px;
+    .fixed-part {
+      user-select: none;
+      white-space: pre;
     }
-    .symbol-btn {
-      padding: 10px 4px; font-size: 16px; font-weight: bold;
-      background: #eef3f7; color: #2c3e50; border: 1px solid #d0dce5;
-      border-radius: 8px; cursor: pointer; transition: background 0.15s, transform 0.1s;
+    .slot-input {
+      min-width: 96px;
+      max-width: 220px;
+      width: auto;
+      padding: 8px 10px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      color: #0d47a1;
+      background: #ffffff;
+      border: 2px solid #90caf9;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
-    .symbol-btn:hover:not(:disabled) { background: #dce7f0; }
-    .symbol-btn:active:not(:disabled) { transform: scale(0.96); }
-    .symbol-btn-bs { background: #fdecea; color: #b71c1c; border-color: #f5c6cb; }
+    .slot-input.active-slot {
+      border-color: #0277bd;
+      background: #e3f2fd;
+      box-shadow: 0 0 0 3px rgba(2, 119, 189, 0.18);
+    }
+    .slot-input:disabled {
+      background: #eceff1;
+      color: #455a64;
+      border-color: #cfd8dc;
+    }
 
     .submit-btn {
-      width: 100%; margin-top: 14px; padding: 13px;
-      background: #0277bd; color: white; border: none;
+      width: 100%; margin-top: 10px; padding: 13px;
+      background: #0277bd; color: #ffffff; border: none;
       border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
     }
     .submit-btn:hover:not(:disabled) { background: #01579b; }
     .submit-btn:disabled { background: #b0bec5; cursor: not-allowed; }
 
-    .feedback { font-weight: bold; padding: 14px; margin-top: 15px; border-radius: 8px; line-height: 1.5; }
+    .feedback {
+      font-weight: bold; padding: 13px 14px; margin-top: 14px;
+      border-radius: 8px; line-height: 1.55;
+    }
     .correct { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
     .incorrect { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
 
-    .next-btn { width: 100%; margin-top: 15px; padding: 12px; background: #37474f; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .next-btn {
+      width: 100%; margin-top: 12px; padding: 12px;
+      background: #37474f; color: #ffffff; border: none;
+      border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
+    }
     .next-btn:hover { background: #263238; }
 
-    .score-summary { background: #f0f4f8; border: 2px solid #90caf9; border-radius: 10px; padding: 20px; text-align: center; margin-top: 15px; }
-    .score-number { font-size: 2.2em; font-weight: bold; color: #0277bd; margin: 10px 0; }
+    .score-summary {
+      background: #f0f4f8; border: 2px solid #90caf9;
+      border-radius: 10px; padding: 20px; text-align: center; margin-top: 12px;
+    }
+    .score-number { font-size: 2.1em; font-weight: bold; color: #0277bd; margin: 8px 0; }
+
+    /* 画面下部固定カスタムテンキー */
+    .keypad-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #e9eff4;
+      border-top: 2px solid #cfd8dc;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.08);
+      padding: 8px 10px 12px;
+      z-index: 100;
+    }
+    .keypad-inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .symbol-strip {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .key-btn {
+      padding: 9px 2px;
+      font-size: 16px;
+      font-weight: bold;
+      border: 1px solid #c5d2dc;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #263238;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s, transform 0.08s;
+    }
+    .key-btn:active:not(:disabled) {
+      transform: scale(0.96);
+      background: #d7e5f0;
+    }
+    .key-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .key-sym {
+      padding: 8px 2px;
+      font-size: 15px;
+      background: #f4f8fb;
+      color: #0d47a1;
+    }
+    .key-bs {
+      background: #fdecea;
+      color: #b71c1c;
+      border-color: #f5c6cb;
+    }
+    .key-clear {
+      background: #fff8e1;
+      color: #e65100;
+      border-color: #ffe082;
+    }
+    .key-enter {
+      background: #0277bd;
+      color: #ffffff;
+      border-color: #01579b;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -98,93 +219,109 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
   <div id="home-screen" class="card">
     <h1>📖 小テストトレーニング</h1>
     <p class="subtitle">挑戦する教科を選択してください</p>
-
     <div class="subject-grid">
-      <button class="subject-btn btn-kokugo" onclick="selectSubject('Ja')">🌸 国語 (Ja)</button>
-      <button class="subject-btn btn-suugaku" onclick="selectSubject('Ma')">📐 数学 (Ma)</button>
-      <button class="subject-btn btn-eigo" onclick="selectSubject('En')">🔤 英語 (En)</button>
-      <button class="subject-btn btn-rika" onclick="selectSubject('Sc')">🧪 理科 (Sc)</button>
-      <button class="subject-btn btn-shakai" onclick="selectSubject('SS')">🗾 社会 (SS)</button>
+      <button type="button" class="subject-btn btn-kokugo" onclick="selectSubject('Ja')">🌸 国語 (Ja)</button>
+      <button type="button" class="subject-btn btn-suugaku" onclick="selectSubject('Ma')">📐 数学 (Ma)</button>
+      <button type="button" class="subject-btn btn-eigo" onclick="selectSubject('En')">🔤 英語 (En)</button>
+      <button type="button" class="subject-btn btn-rika" onclick="selectSubject('Sc')">🧪 理科 (Sc)</button>
+      <button type="button" class="subject-btn btn-shakai" onclick="selectSubject('SS')">🗾 社会 (SS)</button>
     </div>
   </div>
 
   <!-- 2. 数学メニュー画面 -->
   <div id="math-menu-screen" class="card hidden">
     <div class="header-bar">
-      <button class="back-btn" onclick="goBack()">← 教科選択に戻る</button>
+      <button type="button" class="back-btn" onclick="goBack()">← 教科選択に戻る</button>
       <span class="unit-badge">数学 (Ma)</span>
     </div>
-
     <h2>📐 数学メニュー</h2>
-    <p class="subtitle">学習モードを選択してください</p>
-
+    <p class="subtitle">学習モードを選択してください（15問セット）</p>
     <div class="mode-grid">
-      <button class="mode-btn mode-btn-highlight" onclick="startCalcSet('Ma_CALC_', 15)">🔢 計算反復トレーニング (15問セット)</button>
-      <button class="mode-btn" onclick="startCalcSet('Ma_TORITSU_', 15)">📘 都立問題セット (Ma_TORITSU)</button>
+      <button type="button" class="mode-btn mode-btn-highlight" onclick="startQuizSet('Ma_CALC_', 15)">🔢 計算反復トレーニング (15問セット)</button>
+      <button type="button" class="mode-btn" onclick="startQuizSet('Ma_TORITSU_', 15)">📘 都立問題セット (Ma_TORITSU / 15問)</button>
     </div>
   </div>
 
   <!-- 3. ローディング画面 -->
   <div id="loading-screen" class="card hidden" style="text-align: center; color: #666;">
-    <p>データを読み込んでいます...</p>
+    <p>問題を読み込んでいます...</p>
   </div>
 
-  <!-- 4. クイズ出題画面 -->
+  <!-- 4. 出題画面 -->
   <div id="quiz-screen" class="card hidden">
     <div class="header-bar">
-      <button id="quiz-back-btn" class="back-btn" onclick="goBack()">← 戻る</button>
+      <button type="button" id="quiz-back-btn" class="back-btn" onclick="goBack()">← 戻る</button>
       <span id="unit-badge" class="unit-badge"></span>
     </div>
 
-    <h3 id="question-text" style="margin-top: 10px; line-height: 1.4;"></h3>
+    <h3 id="question-text" style="margin-top: 8px; line-height: 1.45;"></h3>
 
-    <div id="input-area" class="answer-box">
-      <input
-        type="text"
-        id="answer-input"
-        class="answer-input"
-        placeholder="解答を入力（下の記号ボタンも使えます）"
-        autocomplete="off"
-      >
+    <!-- テンプレート空欄表示エリア -->
+    <div id="template-area" class="template-area"></div>
 
-      <div class="symbol-toolbar" aria-label="数学記号入力ボタン">
-        <button type="button" class="symbol-btn" onclick="insertSymbol('-')">-</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('±')">±</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('√')">√</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('°')">°</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('x')">x</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('y')">y</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('=')">=</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('/')">/</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('(')">(</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol(')')">)</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol(',')">,</button>
-        <button type="button" class="symbol-btn symbol-btn-bs" onclick="deleteLastChar()">BS</button>
-      </div>
-
-      <button type="button" id="submit-answer-btn" class="submit-btn" onclick="submitTypedAnswer()">解答する</button>
-    </div>
-
+    <button type="button" id="submit-answer-btn" class="submit-btn" onclick="submitTypedAnswer()">解答する</button>
     <div id="feedback" class="feedback hidden"></div>
-    <button id="next-btn" class="next-btn hidden" onclick="loadNextQuestion()">次の問題へ</button>
+    <button type="button" id="next-btn" class="next-btn hidden" onclick="loadNextQuestion()">次の問題へ</button>
   </div>
 
-  <!-- 5. セット完了画面 -->
+  <!-- 5. 結果画面 -->
   <div id="result-screen" class="card hidden">
     <h2>🎉 セット完了</h2>
     <div class="score-summary">
-      <div id="result-label">正解数</div>
+      <div>正解数</div>
       <div id="score-text" class="score-number">0 / 0 問</div>
-      <div id="time-summary" style="color: #555; font-size: 0.9em;"></div>
+      <div id="time-summary" style="color: #555; font-size: 0.92em;"></div>
     </div>
     <button type="button" class="submit-btn" onclick="retryCurrentSet()">もう一度このセットを解く</button>
     <button type="button" class="next-btn" onclick="goBack()">メニューへ戻る</button>
+  </div>
+
+  <!-- 画面下部 常設カスタムテンキー -->
+  <div id="keypad-dock" class="keypad-dock hidden" aria-label="カスタムテンキー">
+    <div class="keypad-inner">
+      <div class="symbol-strip">
+        <button type="button" class="key-btn key-sym" onclick="insertToken('-')">-</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('±')">±</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('√')">√</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('π')">π</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('°')">°</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken(',')">,</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('x')">x</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('y')">y</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('=')">=</button>
+      </div>
+      <div class="numpad-grid">
+        <button type="button" class="key-btn" onclick="insertToken('7')">7</button>
+        <button type="button" class="key-btn" onclick="insertToken('8')">8</button>
+        <button type="button" class="key-btn" onclick="insertToken('9')">9</button>
+        <button type="button" class="key-btn key-clear" onclick="clearActiveSlot()">クリア</button>
+        <button type="button" class="key-btn key-bs" onclick="backspaceActiveSlot()">BS</button>
+
+        <button type="button" class="key-btn" onclick="insertToken('4')">4</button>
+        <button type="button" class="key-btn" onclick="insertToken('5')">5</button>
+        <button type="button" class="key-btn" onclick="insertToken('6')">6</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('(')">(</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken(')')">)</button>
+
+        <button type="button" class="key-btn" onclick="insertToken('1')">1</button>
+        <button type="button" class="key-btn" onclick="insertToken('2')">2</button>
+        <button type="button" class="key-btn" onclick="insertToken('3')">3</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('/')">/</button>
+        <button type="button" id="keypad-enter-btn" class="key-btn key-enter" onclick="handleKeypadAction()">決定</button>
+
+        <button type="button" class="key-btn" style="grid-column: span 2;" onclick="insertToken('0')">0</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken('.')">.</button>
+        <button type="button" class="key-btn key-sym" onclick="focusNextSlot()">次枠</button>
+        <button type="button" class="key-btn key-sym" onclick="insertToken(' ')">空白</button>
+      </div>
+    </div>
   </div>
 
   <script>
     // ⚠️ GASのWebアプリURLを設定してください
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwRMnfVL3u6-0LloVTao5R9bXOgmWfYquEraAoLZLZqj0KTBMX6bhF3ZKEYTfLIuYdVzg/exec";
     const TARGET_SHEET_NAME = "数学_都立問";
+    const QUESTION_ID_REGEX = /^(Ja|Ma|En|Sc|SS)_[A-Za-z0-9]+_\d{3}$/;
 
     let currentQuizList = [];
     let currentIndex = 0;
@@ -198,19 +335,22 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     let correctCount = 0;
     let totalTimeSpent = 0;
 
-    // 問題IDの形式チェック: 科目(Ja|Ma|En|Sc|SS)_種類_3桁番号 (例: Ma_TORITSU_001)
-    const QUESTION_ID_REGEX = /^(Ja|Ma|En|Sc|SS)_[A-Za-z0-9]+_\d{3}$/;
+    let slotElements = [];
+    let activeSlotIndex = 0;
+    let currentTemplateMeta = { orderStrict: false, slotsCount: 1 };
+
+    function isDesktopInputAllowed() {
+      return window.matchMedia("(min-width: 768px)").matches || navigator.maxTouchPoints === 0;
+    }
 
     function getProblemId(item) {
       return String(item.id ?? item["問題ID"] ?? "").trim();
     }
 
     function hideAllScreens() {
-      document.getElementById("home-screen").classList.add("hidden");
-      document.getElementById("math-menu-screen").classList.add("hidden");
-      document.getElementById("loading-screen").classList.add("hidden");
-      document.getElementById("quiz-screen").classList.add("hidden");
-      document.getElementById("result-screen").classList.add("hidden");
+      ["home-screen", "math-menu-screen", "loading-screen", "quiz-screen", "result-screen"]
+        .forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById("keypad-dock").classList.add("hidden");
     }
 
     function setScreen(screenName, pushHistory = true) {
@@ -225,8 +365,9 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
         document.getElementById("loading-screen").classList.remove("hidden");
       } else if (screenName === "quiz") {
         document.getElementById("quiz-screen").classList.remove("hidden");
-        const backBtn = document.getElementById("quiz-back-btn");
-        backBtn.innerText = quizParentScreen === "math-menu" ? "← 数学メニューに戻る" : "← ホームに戻る";
+        document.getElementById("keypad-dock").classList.remove("hidden");
+        document.getElementById("quiz-back-btn").innerText =
+          quizParentScreen === "math-menu" ? "← 数学メニューに戻る" : "← ホームに戻る";
       } else if (screenName === "result") {
         document.getElementById("result-screen").classList.remove("hidden");
       }
@@ -237,10 +378,12 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     }
 
     function goBack() {
-      if (currentScreen === "math-menu" || currentScreen === "result") {
-        setScreen(quizParentScreen === "math-menu" && currentScreen === "result" ? "math-menu" : "home");
+      if (currentScreen === "result") {
+        setScreen(quizParentScreen);
       } else if (currentScreen === "quiz") {
         setScreen(quizParentScreen);
+      } else if (currentScreen === "math-menu") {
+        setScreen("home");
       } else {
         setScreen("home");
       }
@@ -254,9 +397,9 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       }
     });
 
+    // 右スワイプ戻る
     let touchStartX = 0;
     let touchStartY = 0;
-
     document.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1) return;
       touchStartX = e.touches[0].clientX;
@@ -264,50 +407,15 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     }, { passive: true });
 
     document.addEventListener("touchend", (e) => {
-      if (e.changedTouches.length !== 1) return;
-      if (currentScreen === "home") return;
-
-      const touchEndX = e.changedTouches[0].clientX;
-      const touchEndY = e.changedTouches[0].clientY;
-      const deltaX = touchEndX - touchStartX;
-      const deltaY = touchEndY - touchStartY;
-
-      if (deltaX > 80 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+      if (e.changedTouches.length !== 1 || currentScreen === "home") return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (dx > 80 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         goBack();
       }
     }, { passive: true });
 
-    function insertSymbol(symbol) {
-      const input = document.getElementById("answer-input");
-      if (!input || input.disabled) return;
-
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? input.value.length;
-      input.value = input.value.slice(0, start) + symbol + input.value.slice(end);
-      const newPos = start + symbol.length;
-      input.focus();
-      input.setSelectionRange(newPos, newPos);
-    }
-
-    function deleteLastChar() {
-      const input = document.getElementById("answer-input");
-      if (!input || input.disabled) return;
-
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? input.value.length;
-
-      if (start !== end) {
-        input.value = input.value.slice(0, start) + input.value.slice(end);
-        input.focus();
-        input.setSelectionRange(start, start);
-      } else if (start > 0) {
-        input.value = input.value.slice(0, start - 1) + input.value.slice(end);
-        input.focus();
-        input.setSelectionRange(start - 1, start - 1);
-      }
-    }
-
-    function normalizeAnswer(str) {
+    function normalizeStr(str) {
       return String(str ?? "")
         .trim()
         .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
@@ -315,10 +423,215 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
         .replace(/\+\/\-|＋／－/g, "±")
         .replace(/＋/g, "+")
         .replace(/＝/g, "=")
-        .replace(/，/g, ",")
+        .replace(/，|、/g, ",")
         .replace(/（/g, "(")
         .replace(/）/g, ")")
         .replace(/\s+/g, "");
+    }
+
+    // 模範解答から「表示テンプレート」と「期待する空欄値配列」を生成
+    function buildTemplateSpec(rawAnswer) {
+      const ans = String(rawAnswer ?? "").trim();
+
+      // 1. 変域・不等式（例: "0 ≦ y ≦ 12" や "-18 ≦ y ≦ 0"）
+      const rangeMatch = ans.match(/^(.+?)\s*(≦|<=|≧|>=|<|>)\s*([a-zA-Z]+)\s*(≦|<=|≧|>=|<|>)\s*(.+)$/);
+      if (rangeMatch) {
+        return {
+          parts: [
+            { type: "slot", expected: rangeMatch[1].trim() },
+            { type: "fixed", text: ` ${rangeMatch[2]} ${rangeMatch[3]} ${rangeMatch[4]} ` },
+            { type: "slot", expected: rangeMatch[5].trim() }
+          ],
+          orderStrict: true,
+          fullExpected: ans
+        };
+      }
+
+      // 2. 座標（例: "(3, 3)" または "(x, y) = (1, -2)"）
+      const coordMatch = ans.match(/^\(\s*([^()]+)\s*\)$/);
+      if (coordMatch) {
+        return {
+          parts: [
+            { type: "fixed", text: "(" },
+            { type: "slot", expected: coordMatch[1].trim() },
+            { type: "fixed", text: ")" }
+          ],
+          orderStrict: true,
+          fullExpected: ans
+        };
+      }
+
+      // 3. 方程式・解の表記（例: "x = 1", "x = -5, 2", "(x, y) = (1, -2)"）
+      const eqMatch = ans.match(/^([a-zA-Z(),\s]+=\s*)(.+)$/);
+      if (eqMatch) {
+        const prefix = eqMatch[1];
+        const rhs = eqMatch[2].trim();
+        const isCoordRhs = /^\(\s*[^()]+\s*\)$/.test(rhs);
+        return {
+          parts: [
+            { type: "fixed", text: prefix },
+            { type: "slot", expected: rhs }
+          ],
+          orderStrict: isCoordRhs,
+          fullExpected: ans
+        };
+      }
+
+      // 4. 単位付き（例: "2π cm", "50°", "7.5点"）
+      const unitMatch = ans.match(/^(.+?)\s*(cm|mm|m|km|°|点|個|本|人|枚|通り)$/);
+      if (unitMatch) {
+        const unit = unitMatch[2];
+        const needsSpace = /^[a-zA-Z]+$/.test(unit);
+        return {
+          parts: [
+            { type: "slot", expected: unitMatch[1].trim() },
+            { type: "fixed", text: (needsSpace ? " " : "") + unit }
+          ],
+          orderStrict: false,
+          fullExpected: ans
+        };
+      }
+
+      // 5. 単純な分数（例: "1/6", "5/36" — 空白やルート・±を含む式は1枠で柔軟に判定）
+      const simpleFracMatch = ans.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+      if (simpleFracMatch) {
+        return {
+          parts: [
+            { type: "slot", expected: simpleFracMatch[1] },
+            { type: "fixed", text: " / " },
+            { type: "slot", expected: simpleFracMatch[2] }
+          ],
+          orderStrict: true,
+          fullExpected: ans
+        };
+      }
+
+      // 6. デフォルト（単一入力枠）
+      return {
+        parts: [
+          { type: "slot", expected: ans }
+        ],
+        orderStrict: false,
+        fullExpected: ans
+      };
+    }
+
+    function renderTemplateInputs(spec) {
+      const container = document.getElementById("template-area");
+      container.innerHTML = "";
+      slotElements = [];
+      activeSlotIndex = 0;
+
+      const allowDirectKeyboard = isDesktopInputAllowed();
+
+      spec.parts.forEach((part) => {
+        if (part.type === "fixed") {
+          const span = document.createElement("span");
+          span.className = "fixed-part";
+          span.textContent = part.text;
+          container.appendChild(span);
+        } else if (part.type === "slot") {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "slot-input";
+          input.dataset.expected = part.expected;
+          input.autocomplete = "off";
+          input.autocapitalize = "off";
+          input.spellcheck = false;
+          // タッチ端末ではOSキーボードを出さず下部カスタムテンキーを使用
+          if (!allowDirectKeyboard) {
+            input.readOnly = true;
+            input.inputMode = "none";
+          }
+
+          const idx = slotElements.length;
+          input.addEventListener("focus", () => setActiveSlot(idx));
+          input.addEventListener("click", () => setActiveSlot(idx));
+
+          slotElements.push(input);
+          container.appendChild(input);
+        }
+      });
+
+      currentTemplateMeta = {
+        orderStrict: spec.orderStrict,
+        slotsCount: slotElements.length
+      };
+
+      if (slotElements.length > 0) {
+        setActiveSlot(0, allowDirectKeyboard);
+      }
+    }
+
+    function setActiveSlot(index, shouldFocus = false) {
+      if (index < 0 || index >= slotElements.length) return;
+      activeSlotIndex = index;
+      slotElements.forEach((el, i) => {
+        el.classList.toggle("active-slot", i === index);
+      });
+      if (shouldFocus && isDesktopInputAllowed() && !slotElements[index].disabled) {
+        slotElements[index].focus();
+      }
+    }
+
+    function focusNextSlot() {
+      if (slotElements.length <= 1) return;
+      const next = (activeSlotIndex + 1) % slotElements.length;
+      setActiveSlot(next, true);
+    }
+
+    function insertToken(token) {
+      const el = slotElements[activeSlotIndex];
+      if (!el || el.disabled) return;
+
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + token + el.value.slice(end);
+      const pos = start + token.length;
+      setActiveSlot(activeSlotIndex, false);
+      try { el.setSelectionRange(pos, pos); } catch (_) {}
+    }
+
+    function backspaceActiveSlot() {
+      const el = slotElements[activeSlotIndex];
+      if (!el || el.disabled) return;
+
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+
+      if (start !== end) {
+        el.value = el.value.slice(0, start) + el.value.slice(end);
+        try { el.setSelectionRange(start, start); } catch (_) {}
+      } else if (start > 0) {
+        el.value = el.value.slice(0, start - 1) + el.value.slice(end);
+        try { el.setSelectionRange(start - 1, start - 1); } catch (_) {}
+      }
+    }
+
+    function clearActiveSlot() {
+      const el = slotElements[activeSlotIndex];
+      if (!el || el.disabled) return;
+      el.value = "";
+    }
+
+    function compareListValues(userVal, expectedVal, orderStrict) {
+      const uNorm = normalizeStr(userVal);
+      const eNorm = normalizeStr(expectedVal);
+      if (!uNorm || !eNorm) return false;
+      if (uNorm === eNorm) return true;
+
+      const uParts = uNorm.split(",").map(s => s.trim()).filter(Boolean);
+      const eParts = eNorm.split(",").map(s => s.trim()).filter(Boolean);
+      if (uParts.length <= 1 && eParts.length <= 1) return false;
+      if (uParts.length !== eParts.length) return false;
+
+      if (orderStrict) {
+        return uParts.every((val, i) => val === eParts[i]);
+      }
+
+      const uSorted = [...uParts].sort();
+      const eSorted = [...eParts].sort();
+      return uSorted.every((val, i) => val === eSorted[i]);
     }
 
     function triggerCorrectVibrate() {
@@ -330,20 +643,16 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
     function playCorrectSound() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
-
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
-
       [523.25, 783.99].forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-
         gain.gain.setValueAtTime(0.001, now + idx * 0.09);
         gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.09 + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.18);
-
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now + idx * 0.09);
@@ -364,12 +673,11 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
         setScreen("math-menu");
         return;
       }
-
       quizParentScreen = "home";
-      await startCalcSet(`${subjectCode}_`, 15);
+      await startQuizSet(`${subjectCode}_`, 15);
     }
 
-    async function startCalcSet(prefix, setSize = 15) {
+    async function startQuizSet(prefix, setSize = 15) {
       activePrefix = prefix;
       activeSetSize = setSize;
       correctCount = 0;
@@ -396,17 +704,17 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       if (currentQuizList.length === 0) {
         document.getElementById("question-text").innerText =
           `「${TARGET_SHEET_NAME}」に「${prefix}001」形式の問題が見つかりません。`;
-        document.getElementById("input-area").classList.add("hidden");
+        document.getElementById("template-area").innerHTML = "";
+        document.getElementById("submit-answer-btn").disabled = true;
         document.getElementById("unit-badge").innerText = prefix;
         return;
       }
 
-      document.getElementById("input-area").classList.remove("hidden");
       showQuestion(currentIndex);
     }
 
     function retryCurrentSet() {
-      startCalcSet(activePrefix, activeSetSize);
+      startQuizSet(activePrefix, activeSetSize);
     }
 
     function showQuestion(index) {
@@ -420,18 +728,18 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       const q = currentQuizList[index];
       const pid = getProblemId(q);
       const questionText = q.question ?? q["問題文"] ?? "";
+      const expectedRaw = String(q.answer ?? q["解答"] ?? "");
 
       document.getElementById("unit-badge").innerText = `${pid} (${index + 1}/${currentQuizList.length}問)`;
       document.getElementById("question-text").innerText = questionText;
 
-      const inputEl = document.getElementById("answer-input");
-      inputEl.value = "";
-      inputEl.disabled = false;
-      document.getElementById("submit-answer-btn").disabled = false;
-      document.querySelectorAll(".symbol-btn").forEach(btn => btn.disabled = false);
+      const spec = buildTemplateSpec(expectedRaw);
+      renderTemplateInputs(spec);
 
+      document.getElementById("submit-answer-btn").disabled = false;
       document.getElementById("feedback").classList.add("hidden");
       document.getElementById("next-btn").classList.add("hidden");
+      document.getElementById("keypad-enter-btn").textContent = "決定";
 
       questionStartTime = Date.now();
     }
@@ -440,16 +748,24 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       const q = currentQuizList[currentIndex];
       if (!q) return;
 
+      const submitBtn = document.getElementById("submit-answer-btn");
+      if (submitBtn.disabled) return;
+
       const pid = getProblemId(q);
       const expectedRaw = String(q.answer ?? q["解答"] ?? "");
       const explanation = q.explanation ?? q["解説"] ?? "";
 
-      const inputEl = document.getElementById("answer-input");
-      const rawUserAnswer = inputEl.value;
-      const normUser = normalizeAnswer(rawUserAnswer);
-      const normExpected = normalizeAnswer(expectedRaw);
+      const userValues = slotElements.map(el => el.value);
+      const hasAnyInput = userValues.some(v => normalizeStr(v).length > 0);
 
-      const isCorrect = normUser.length > 0 && normUser === normExpected;
+      const allSlotsMatched = hasAnyInput && slotElements.every(el => {
+        const expectedSlot = el.dataset.expected ?? "";
+        return compareListValues(el.value, expectedSlot, currentTemplateMeta.orderStrict);
+      });
+
+      const fullUserJoined = userValues.join(" / ");
+      const isCorrect = allSlotsMatched || compareListValues(fullUserJoined, expectedRaw, currentTemplateMeta.orderStrict);
+
       const timeSpent = questionStartTime > 0
         ? parseFloat(((Date.now() - questionStartTime) / 1000).toFixed(1))
         : 0;
@@ -457,9 +773,8 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       totalTimeSpent += timeSpent;
       if (isCorrect) correctCount++;
 
-      inputEl.disabled = true;
-      document.getElementById("submit-answer-btn").disabled = true;
-      document.querySelectorAll(".symbol-btn").forEach(btn => btn.disabled = true);
+      slotElements.forEach(el => el.disabled = true);
+      submitBtn.disabled = true;
 
       const feedbackEl = document.getElementById("feedback");
       feedbackEl.classList.remove("hidden");
@@ -475,6 +790,7 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
       }
 
       document.getElementById("next-btn").classList.remove("hidden");
+      document.getElementById("keypad-enter-btn").textContent = "次へ";
 
       fetch(GAS_WEB_APP_URL, {
         method: "POST",
@@ -483,27 +799,34 @@ https://script.google.com/macros/s/AKfycbz6sFCtMs9xDePeexwKnkN9uIrdH9PbgT1rwgd5d
         body: JSON.stringify({
           studentId: studentId,
           quizId: pid,
-          userAnswer: rawUserAnswer,
+          userAnswer: fullUserJoined,
           isCorrect: isCorrect,
           timeSpent: timeSpent
         })
       });
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && currentScreen === "quiz") {
-        const submitBtn = document.getElementById("submit-answer-btn");
-        if (submitBtn && !submitBtn.disabled) {
-          e.preventDefault();
-          submitTypedAnswer();
-        }
+    function handleKeypadAction() {
+      const submitBtn = document.getElementById("submit-answer-btn");
+      if (submitBtn && !submitBtn.disabled) {
+        submitTypedAnswer();
+      } else {
+        loadNextQuestion();
       }
-    });
+    }
 
     function loadNextQuestion() {
       currentIndex++;
       showQuestion(currentIndex);
     }
+
+    document.addEventListener("keydown", (e) => {
+      if (currentScreen !== "quiz") return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleKeypadAction();
+      }
+    });
 
     history.replaceState({ screen: "home" }, "", "");
   </script>
