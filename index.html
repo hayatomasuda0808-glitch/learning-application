@@ -685,6 +685,7 @@ https://script.google.com/macros/s/AKfycbyVRoEIZySsCla4EpEIwAzV_bpw_7npv38zrNWgy
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyVRoEIZySsCla4EpEIwAzV_bpw_7npv38zrNWgyYYOhqHTvl2h9JHI8jKRCppAb-ZcDg/exec";
     const QUESTION_ID_REGEX = /^(Ja|Ma|En|Sc|SS)_[A-Za-z0-9]+_\d{3}$/;
     const SESSION_STORAGE_KEY = "quiz_logged_in_user";
+    const isDebugMode = ["true", "1"].includes(new URLSearchParams(window.location.search).get("debug"));
 
     const QUIZ_MODES = {
       ja_read: {
@@ -1637,20 +1638,22 @@ https://script.google.com/macros/s/AKfycbyVRoEIZySsCla4EpEIwAzV_bpw_7npv38zrNWgy
 
       setMainActionButtonState(true);
 
-      fetch(GAS_WEB_APP_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentId: studentId,
-          quizId: pid,
-          userAnswer: fullUserJoined,
-          isCorrect: isCorrect,
-          timeSpent: timeSpent
-        })
-      });
+      if (!isDebugMode) {
+        fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            studentId: studentId,
+            quizId: pid,
+            userAnswer: fullUserJoined,
+            isCorrect: isCorrect,
+            timeSpent: timeSpent
+          })
+        });
+      }
     }
-
+    
     function handleMainActionButton() {
       if (!isAnsweredCurrent) {
         submitTypedAnswer();
@@ -1680,18 +1683,25 @@ https://script.google.com/macros/s/AKfycbyVRoEIZySsCla4EpEIwAzV_bpw_7npv38zrNWgy
     initPads();
 
     let initialScreen = "login";
-    try {
-      const savedUserRaw = sessionStorage.getItem(SESSION_STORAGE_KEY);
-      if (savedUserRaw) {
-        const savedUser = JSON.parse(savedUserRaw);
-        if (savedUser && savedUser.studentId) {
-          studentId = String(savedUser.studentId).trim();
-          currentUserName = String(savedUser.name || "").trim();
-          updateLoggedInUserBanner();
-          initialScreen = "home";
+    if (isDebugMode) {
+      studentId = "debug_user";
+      currentUserName = "デバッグモード";
+      updateLoggedInUserBanner();
+      initialScreen = "home";
+    } else {
+      try {
+        const savedUserRaw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (savedUserRaw) {
+          const savedUser = JSON.parse(savedUserRaw);
+          if (savedUser && savedUser.studentId) {
+            studentId = String(savedUser.studentId).trim();
+            currentUserName = String(savedUser.name || "").trim();
+            updateLoggedInUserBanner();
+            initialScreen = "home";
+          }
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
 
     history.replaceState({ screen: initialScreen }, "", "");
     setScreen(initialScreen, false);
